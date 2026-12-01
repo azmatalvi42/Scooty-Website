@@ -3,7 +3,7 @@ import type { PanInfo, Transition } from 'framer-motion';
 import { memo, startTransition, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { createWheelGesture, WHEEL_IDLE_MS } from './carouselWheel';
+import { createWheelGesture, WHEEL_IDLE_MS, wheelPixels } from './carouselWheel';
 import { EagerImagesContext } from './SiteImage';
 
 /**
@@ -302,9 +302,6 @@ export function EditorialCarousel<T>({
     let idle = 0;
     let base: number | null = null; // where the track was when this swipe took hold of it
 
-    const pixels = (delta: number, mode: number, page: number) =>
-      mode === 1 ? delta * 16 : mode === 2 ? delta * page : delta;
-
     const release = () => {
       if (base === null) return;
       base = null;
@@ -321,8 +318,8 @@ export function EditorialCarousel<T>({
       const width = layoutRef.current?.activeW ?? 480;
       const step = gesture.handle(
         {
-          dx: pixels(event.deltaX, event.deltaMode, window.innerWidth),
-          dy: pixels(event.deltaY, event.deltaMode, window.innerHeight),
+          dx: wheelPixels(event.deltaX, event.deltaMode, window.innerWidth),
+          dy: wheelPixels(event.deltaY, event.deltaMode, window.innerHeight),
           time: event.timeStamp,
           cancelable: event.cancelable,
           ctrlKey: event.ctrlKey,

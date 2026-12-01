@@ -1,11 +1,45 @@
 import { useEffect, useRef } from 'react';
-import { advanceTraffic } from './traffic';
+import { advanceTraffic, thinRiders } from './traffic';
+import { clearAlongRoute } from './clearance';
+import { NIGHT_GROUND, drawNightFlow, drawNightMap, prepareNightSprites } from './night';
 import { createMobilityScene, drawMobilityFlow, drawMobilityMap, prepareMobilitySprites, setSceneLogo, MAP_HEIGHT, MAP_WIDTH, type MapView } from './scene';
 
 const PLAYBACK_RATE = 3.2;
 
+/** How map units (the space `project` in scene.ts returns) land on the host: screen = offset + map × scale. */
+export type MapLayout = { scale: number; offsetX: number; offsetY: number; width: number; height: number };
+
+type Props = {
+  /**
+   * A map point (in projected map units) to keep in view instead of centring the map, e.g. where an
+   * overlay draws. On phones it sits at `compactY` of the height, with the map zoomed by `compactZoom`.
+   */
+  focus?: { x: number; y: number; compactZoom?: number; compactY?: number };
+  /** Called whenever the map is laid out again, so an overlay can draw in the same map units. */
+  onLayout?: (layout: MapLayout) => void;
+  /**
+   * A route (world points) drawn over the map: everything standing on or over it is removed, so the
+   * route lies directly on the streets. Read once, when the scene is built.
+   */
+  clearRoute?: readonly { x: number; y: number }[];
+  /** Keep 1 in this many bikes and 1 in this many scooters (e.g. 10 removes 90%). Read once. */
+  riderEvery?: number;
+  /** `night` draws the same city after dark (see night.ts); the hero uses the daytime one. */
+  variant?: 'day' | 'night';
+};
+
+const clampRange = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
 /** Decorative, locally rendered illustration. No map tiles, location access, or network requests. */
-export function MobilityNetwork() {
+export function MobilityNetwork({ focus, onLayout, clearRoute, riderEvery, variant = 'day' }: Props = {}) {
+  const clearRouteRef = useRef(clearRoute);
+  const riderEveryRef = useRef(riderEvery);
+  const night = variant === 'night';
+  // Read through refs so the canvas effect runs once, whatever the parent passes on each render.
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+  const onLayoutRef = useRef(onLayout);
+  onLayoutRef.current = onLayout;
   const hostRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,6 +59,8 @@ export function MobilityNetwork() {
     const surface = canvas;
     const container = host;
     const scene = createMobilityScene();
+    if (riderEveryRef.current && riderEveryRef.current > 1) thinRiders(scene.traffic, riderEveryRef.current);
+    if (clearRouteRef.current) clearAlongRoute(scene, clearRouteRef.current);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let visible = false;
@@ -49,7 +85,8 @@ export function MobilityNetwork() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, surface.width, surface.height);
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
-      drawMobilityFlow(ctx, scene, reducedMotion.matches ? 0 : time, compact, view);
+      if (night) drawNightFlow(ctx, scene, reducedMotion.matches ? 0 : time, compact, view);
+      else drawMobilityFlow(ctx, scene, reducedMotion.matches ? 0 : time, compact, view);
     }
 
     function tick(now: number) {
@@ -97,9 +134,17 @@ export function MobilityNetwork() {
       surface.width = base.width = Math.round(width * dpr);
       surface.height = base.height = Math.round(height * dpr);
       // Cover the full hero while keeping the city and river in view.
-      scale = Math.max(width / MAP_WIDTH, height / MAP_HEIGHT) * 1.08;
+      const target = focusRef.current;
+      scale = Math.max(width / MAP_WIDTH, height / MAP_HEIGHT) * 1.08 * (compact && target?.compactZoom ? target.compactZoom : 1);
       offsetX = (width - MAP_WIDTH * scale) / 2;
       offsetY = (height - MAP_HEIGHT * scale) / 2;
+      if (target) {
+        // Bring the focus towards the middle (or `compactY` on phones) without uncovering the edge of the map.
+        const atY = compact && target.compactY !== undefined ? target.compactY : .5;
+        offsetX = clampRange(width / 2 - target.x * scale, width - MAP_WIDTH * scale, 0);
+        offsetY = clampRange(height * atY - target.y * scale, height - MAP_HEIGHT * scale, 0);
+      }
+      onLayoutRef.current?.({ scale, offsetX, offsetY, width, height });
       // Visible part of the map, so drawing skips everything the crop hides (most of it on a phone).
       view = { left: -offsetX / scale, top: -offsetY / scale, right: (width - offsetX) / scale, bottom: (height - offsetY) / scale };
       render();
@@ -108,8 +153,13 @@ export function MobilityNetwork() {
 
     function render() {
       background.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
-      drawMobilityMap(background, scene);
-      prepareMobilitySprites(scene, dpr * scale);
+      if (night) {
+        drawNightMap(background, scene);
+        prepareNightSprites(scene, dpr * scale);
+      } else {
+        drawMobilityMap(background, scene);
+        prepareMobilitySprites(scene, dpr * scale);
+      }
       draw();
     }
 
@@ -152,10 +202,10 @@ export function MobilityNetwork() {
       scene.sprites.forEach(sprite => { sprite.image.width = sprite.image.height = 0; });
       scene.sprites.clear();
     };
-  }, []);
+  }, [night]);
 
   return (
-    <div ref={hostRef} className="editorial-hero-media mobility-network" aria-hidden="true">
+    <div ref={hostRef} className="editorial-hero-media mobility-network" aria-hidden="true" style={night ? { backgroundColor: NIGHT_GROUND, backgroundImage: 'none' } : undefined}>
       <canvas ref={baseRef} className="mobility-network-canvas" />
       <canvas ref={canvasRef} className="mobility-network-canvas" />
     </div>

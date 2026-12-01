@@ -24,6 +24,52 @@ const MIN_SWIPE_RATE = 0.3; // px/ms, so jitter in the coast's tail doesn't coun
 
 export const WHEEL_IDLE_MS = GESTURE_GAP_MS;
 
+/** A wheel delta in pixels, whichever unit the browser reported it in. */
+export const wheelPixels = (delta: number, mode: number, page: number) =>
+  mode === 1 ? delta * 16 : mode === 2 ? delta * page : delta;
+
+/** Follows a trackpad's coast after a swipe, to pick a new swipe out of the momentum events. */
+export function createCoastWatch() {
+  let swipeDirection = 0;
+  let flip = 0;
+  let peak = 0;
+  let trough = Infinity;
+  let previousRate = 0;
+  let decayed = false;
+  let rising = 0;
+
+  return {
+    /** A swipe just committed: everything after it is coast until proven otherwise. */
+    start(direction: number) {
+      swipeDirection = direction;
+      flip = 0;
+      peak = 0;
+      trough = Infinity;
+      previousRate = 0;
+      decayed = false;
+      rising = 0;
+    },
+    /** The direction of a new swipe, or 0 if this is still momentum. */
+    newSwipe(delta: number, dt: number) {
+      if (!delta) return 0;
+      const direction = Math.sign(delta);
+      if (direction !== swipeDirection) {
+        flip += Math.abs(delta);
+        return flip >= FLIP_PX ? direction : 0;
+      }
+      flip = 0;
+      const rate = Math.abs(delta) / Math.max(dt, 1);
+      peak = Math.max(peak, rate);
+      // A swipe still speeding up at the moment it commits must not read as a second swipe.
+      if (!decayed && rate < peak * DECAYED) decayed = true;
+      if (decayed) trough = Math.min(trough, rate);
+      rising = rate > previousRate ? rising + 1 : 0;
+      previousRate = rate;
+      return decayed && rising >= RISING_SAMPLES && rate >= MIN_SWIPE_RATE && rate >= trough * REBOUND_FACTOR ? direction : 0;
+    },
+  };
+}
+
 export type WheelSample = {
   dx: number;
   dy: number;
@@ -52,14 +98,8 @@ export function createWheelGesture() {
   let last = -Infinity;
 
   let committed = false;
-  let commitDirection = 0;
   let commitTime = -Infinity;
-  let flip = 0;
-  let peak = 0;
-  let trough = Infinity;
-  let previousRate = 0;
-  let decayed = false;
-  let rising = 0;
+  const coast = createCoastWatch();
 
   const begin = () => {
     axis = 'idle';
@@ -70,35 +110,10 @@ export function createWheelGesture() {
 
   const commit = (direction: number, time: number) => {
     committed = true;
-    commitDirection = direction;
     commitTime = time;
     sumX = 0;
     sumY = 0;
-    flip = 0;
-    peak = 0;
-    trough = Infinity;
-    previousRate = 0;
-    decayed = false;
-    rising = 0;
-  };
-
-  /** While coasting after a commit: the direction of a new swipe, or 0 if this is still momentum. */
-  const newSwipe = (dx: number, dt: number) => {
-    if (!dx) return 0;
-    const direction = Math.sign(dx);
-    if (direction !== commitDirection) {
-      flip += Math.abs(dx);
-      return flip >= FLIP_PX ? direction : 0;
-    }
-    flip = 0;
-    const rate = Math.abs(dx) / Math.max(dt, 1);
-    peak = Math.max(peak, rate);
-    // A swipe still speeding up at the moment it commits must not read as a second swipe.
-    if (!decayed && rate < peak * DECAYED) decayed = true;
-    if (decayed) trough = Math.min(trough, rate);
-    rising = rate > previousRate ? rising + 1 : 0;
-    previousRate = rate;
-    return decayed && rising >= RISING_SAMPLES && rate >= MIN_SWIPE_RATE && rate >= trough * REBOUND_FACTOR ? direction : 0;
+    coast.start(direction);
   };
 
   return {
@@ -110,7 +125,7 @@ export function createWheelGesture() {
       if (!cancelable && !committed) return PASS; // the browser already owns this sequence
 
       if (committed) {
-        const direction = newSwipe(dx, dt);
+        const direction = coast.newSwipe(dx, dt);
         if (!direction || time - commitTime < MIN_COMMIT_GAP_MS) return HOLD;
         commit(direction, time);
         return { prevent: true, drag: null, commit: direction };

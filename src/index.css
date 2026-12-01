@@ -4,16 +4,22 @@
 
 @layer base {
   html, body {
-    overflow-x: hidden;
     max-width: 100vw;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  html {
+    overflow-x: hidden;
+  }
+
   body {
     @apply font-sans bg-white dark:bg-black text-gray-900 dark:text-white;
     font-synthesis: none;
+    /* clip, not hidden: hidden makes the body a scroll container of its own, and scroll-driven
+       animations and position: sticky would attach to it instead of to the page. */
+    overflow-x: clip;
   }
 
   ::selection {
@@ -127,7 +133,7 @@
   --nav-solid: rgba(12, 11, 8, .96);
   --nav-surface: rgba(12, 11, 8, .85);
 }
-html { background: var(--editorial-page); scroll-padding-top: 150px; }
+html { background: var(--editorial-page); }
 body { background: var(--editorial-page); background-image: var(--site-gradient); background-attachment: fixed; color: var(--editorial-ink); }
 ::selection { background: #fec001; color: #181916; }
 .editorial-shell {
@@ -137,7 +143,6 @@ body { background: var(--editorial-page); background-image: var(--site-gradient)
   isolation: isolate;
 }
 .editorial-shell main {
-  padding-top: 116px;
   background: transparent;
 }
 .editorial-shell :where(h1, h2, h3, h4) {
@@ -159,10 +164,9 @@ body { background: var(--editorial-page); background-image: var(--site-gradient)
 .editorial-shell :where(.max-w-7xl) { max-width: 1360px; }
 .editorial-shell :where(.grid) > * { min-width: 0; }
 .editorial-shell :where(input, textarea, select) { max-width: 100%; }
-.editorial-shell :where(section) { scroll-margin-top: 140px; }
 .editorial-shell :where(.text-gray-500) { color: var(--editorial-muted); }
 .editorial-shell :where(.text-gray-900) { color: var(--editorial-ink); }
-.editorial-shell main > section:not(#home),
+.editorial-shell main > section:not(#home, .home-partners),
 .editorial-shell main > div { background: transparent; }
 /* Light mode: page bands use the same cream/yellow surface as the home page.
    Cards, chips, and intentional dark media sections keep their own fills. */
@@ -175,8 +179,6 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 .editorial-shell #impact .blur-2xl { opacity: 0; }
 .editorial-shell #riders { padding-block: clamp(64px, 7.5vw, 112px); }
 .editorial-shell #services { padding-block: clamp(24px, 2.5vw, 40px); } /* Tighter, editorial carousel. */
-/* The site-wide display size is too loud here; this section's heading stays compact so it fits one screen. */
-.editorial-shell #services h2.font-display { font-size: clamp(1.9rem, 2.8vw, 2.6rem); }
 .editorial-shell #about { margin: 0; border-top: 1px solid var(--editorial-border); background: transparent; }
 .editorial-shell #about > div { padding-block: clamp(64px, 7vw, 96px); }
 .editorial-shell #about a { border-radius: 50%; }
@@ -186,27 +188,28 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 .editorial-solution-card > .grid > :last-child { border-radius: 26px; }
 .editorial-shell #riders img { border-radius: 32px; }
 
-/* Full-width navigation follows the shared page surface. */
-.editorial-nav {
-  top: 0;
-  left: 0;
-  right: 0;
-  background: transparent;
-  backdrop-filter: blur(16px);
+/* The floating logo and menu: solid, so they stay legible over any scene. */
+.editorial-nav-pill,
+.editorial-nav-panel {
+  background: var(--nav-solid);
+  border: 1px solid var(--editorial-border);
+  color: var(--editorial-ink);
 }
-.editorial-nav-grid { grid-template-columns: minmax(64px, 1fr) auto minmax(180px, 1fr); height: 82px; gap: 16px; }
-.editorial-nav-grid > :nth-child(2) { background: var(--editorial-soft); border-color: var(--editorial-border); padding: 5px; }
-.editorial-nav-grid > :nth-child(2) a { padding: 10px 15px; font-size: 13px; font-weight: 500; }
-.editorial-nav button { box-shadow: none !important; }
-.editorial-nav-grid > :last-child > button { border-radius: 999px; }
-.editorial-nav-grid > :last-child > button:first-child { border-color: var(--editorial-border); background: var(--editorial-soft); }
+.editorial-nav-panel {
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: top right;
+}
+/* A modal or lightbox has its own close button in this corner. */
+.editorial-shell:has(.fixed.inset-0) .editorial-nav { display: none; }
 
 /* Full-bleed city scene with a legible foreground panel. */
 .editorial-hero {
   display: flex;
   position: relative;
   isolation: isolate;
-  min-height: max(640px, calc(100svh - 116px));
+  min-height: max(640px, 100svh);
   width: 100%;
   margin: 0;
   padding: clamp(32px, 6vw, 96px);
@@ -243,15 +246,51 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 .editorial-hero-copy p, .editorial-hero-copy p span { color: #e3e8df; }
 .editorial-hero-copy :is(h1, p, span) { text-shadow: none; filter: none; }
 .editorial-hero-copy p { max-width: 30ch; font-size: clamp(1rem, 1.3vw, 1.2rem); font-weight: 400; line-height: 1.5; letter-spacing: -.02em; }
-.editorial-hero-scroll { left: 50%; bottom: 20px; padding: 10px 16px; border-radius: 999px; background: rgba(19, 29, 24, .94); }
-.editorial-hero-scroll :is(span, svg) { color: #fff; }
-.editorial-hero-scroll button { gap: 4px; }
-.editorial-hero-scroll button > div { display: none; }
+
+/* "There is more below": the same cream pill over every scene, so it reads on photos and maps alike. */
+.scroll-cue { background: #fffdf3; color: #17140b; transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.scroll-cue:hover { transform: translateY(2px); }
+.scroll-cue-arrow { animation: scroll-cue-bounce 1.5s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes scroll-cue-bounce {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(5px); }
+}
+@media (prefers-reduced-motion: reduce) { .scroll-cue-arrow { animation: none; } }
 
 .scooty-horizontal-logo { mix-blend-mode: normal; }
-/* Home page partners band: same surface and divider as before, now holding the two-row partner marquee. */
-.home-partners { border-bottom: 1px solid var(--editorial-border); background: color-mix(in srgb, var(--editorial-paper) 88%, transparent); overflow: hidden; }
-/* Partner marquee (home and Partners page): two rows moving opposite ways, edges faded with a mask (works on any background). */
+/* Home page partners scene: white in both themes, since the logos are made for it and sit directly on the page. */
+.home-partners { background: #fff; overflow: hidden; }
+.partner-row-icon svg { transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+.partner-row:hover .partner-row-icon svg { transform: translateY(-3px) rotate(-3deg); }
+/* The little surprise above a hovered logo. Durations stay inside EFFECT_MS in PartnerAccordion.tsx. */
+.partner-fx {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: 1;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #111;
+  pointer-events: none;
+  animation: partner-fx-float .85s cubic-bezier(.22, 1, .36, 1) both;
+}
+.partner-fx--kiss { animation: partner-fx-pop .65s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes partner-fx-float {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(.7); }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(1); }
+}
+@keyframes partner-fx-pop {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(.4); }
+  35% { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  70% { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) { .partner-fx { display: none; } }
+/* Partner marquee (Partners page): two rows moving opposite ways, edges faded with a mask (works on any background). */
 .partners-marquee-row {
   --partners-gap: clamp(36px, 5vw, 64px);
   overflow: hidden;
@@ -272,9 +311,9 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 @keyframes cta-orb-small { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .cta-orb { animation: none; } }
 
-/* Photo heroes on riders, partners, about, city, and blog posts share one height. */
+/* Photo heroes on riders, partners, about, city, and blog posts fill the screen. */
 .page-hero {
-  height: clamp(520px, 68vh, 720px);
+  height: max(520px, 100svh);
 }
 .page-hero > .relative.z-10 {
   height: 100%;
@@ -282,15 +321,7 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
   flex-direction: column;
   justify-content: center;
 }
-/* Existing route heroes and media get the same framing without changing their content. */
-.editorial-shell main > div { border-radius: 32px; }
-.editorial-shell main > div > section:first-of-type {
-  margin-inline: 20px;
-  border-radius: 32px;
-  isolation: isolate;
-}
-.editorial-shell main > div > section:first-of-type > img,
-.editorial-shell main > div > section:first-of-type > div > img { border-radius: 32px; }
+.editorial-shell main > div > section:first-of-type { isolation: isolate; }
 .editorial-footer { border-color: var(--editorial-border); background: transparent; }
 .editorial-footer > div { padding-block: 48px; }
 .editorial-footer :is(a, p) { color: var(--editorial-muted); }
@@ -306,28 +337,19 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
   .editorial-shell #riders > .max-w-7xl > .grid > :first-child { grid-column: span 5; }
   .editorial-shell #riders > .max-w-7xl > .grid > :last-child { grid-column: span 7; }
 }
-@media (max-width: 1100px) and (min-width: 1024px) {
-  .editorial-nav-grid { gap: 8px; grid-template-columns: 50px 1fr auto; }
-  .editorial-nav-grid > :nth-child(2) a { padding-inline: 10px; }
-}
 @media (max-width: 1023px) {
-  .editorial-nav-grid { grid-template-columns: 1fr auto; height: 72px; }
-  .editorial-shell main { padding-top: 104px; }
-  .editorial-hero { min-height: max(600px, calc(100svh - 104px)); padding: 40px 24px 88px; }
+  .editorial-hero { min-height: max(600px, 100svh); padding: 40px 24px 88px; }
   .editorial-hero h1.font-display { font-size: clamp(2.25rem, 4.6vw, 3.4rem); }
 }
 @media (max-width: 639px) {
-  html { scroll-padding-top: 120px; }
-  .editorial-nav-grid { height: 64px; }
-  .editorial-shell main { padding-top: 96px; }
-  .editorial-hero { min-height: max(620px, calc(100svh - 96px)); padding: 32px 16px 96px; justify-content: flex-start; }
+  /* The headline panel starts at the top here, so it clears the floating menu. */
+  .editorial-hero { min-height: max(620px, 100svh); padding: 80px 16px 96px; justify-content: flex-start; }
   .editorial-hero-panel { padding: 22px 20px; border-radius: 20px; }
   .editorial-hero h1.font-display { font-size: clamp(2rem, 8.5vw, 3rem); }
   .editorial-hero-copy p { font-size: 1.05rem; }
   .editorial-shell h2.font-display { font-size: clamp(2rem, 8.5vw, 3rem); }
   .editorial-shell :where(.rounded-3xl) { border-radius: 26px; }
   .editorial-shell #about { margin-inline: 0; }
-  .editorial-shell main > div > section:first-of-type { margin-inline: 10px; border-radius: 24px; }
   .editorial-solution-card { padding: 6px; }
   .editorial-solution-card > .grid > :first-child { padding: 26px 20px; }
   .editorial-footer > div { padding-block: 32px; }
@@ -336,19 +358,6 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 }
 @media (prefers-reduced-motion: reduce) {
   .editorial-shell *, .editorial-shell *::before, .editorial-shell *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-}
-
-@media (max-width: 1023px) {
-  .editorial-nav > .lg\:hidden {
-    max-height: calc(100dvh - 140px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 0 0 24px 24px;
-  }
-}
-.editorial-nav > div > .relative.flex > .relative.overflow-hidden {
-  max-width: 100%;
-  min-width: 0;
 }
 
 /* Hero visual only: the existing two-panel composition and foreground stay intact. */
@@ -463,8 +472,41 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
 .editorial-hero-copy h1 span:first-child { color: #17140b; }
 .editorial-hero-copy h1 span:last-child { color: #806000; }
 .editorial-hero-copy p, .editorial-hero-copy p span { color: #534b35; }
-.editorial-hero-scroll { background: rgba(250, 252, 239, .94); }
-.editorial-hero-scroll :is(span, svg) { color: #17140b; }
+
+/* Full-screen scenes: on the routes that glide, every part fills the screen with its content centred.
+   Long reads (see usePageGlide.ts) keep their natural flow, and thin bands stay thin. */
+html[data-page-glide] main :is(section:not(:has([data-glide-stop])), [data-glide-stop]):not(.page-hero, .editorial-hero, [data-scene-band]) {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+html[data-page-glide] main :is(section:not(:has([data-glide-stop])), [data-glide-stop]):not(.page-hero, .editorial-hero, [data-scene-band]) > :not(.absolute, .fixed) {
+  width: 100%;
+}
+
+/* Page glide (usePageGlide.ts): each part's content rises into place as the part enters and recedes as
+   it leaves, scrubbed by the scroll position so a finger or a dragged scrollbar plays it too.
+   Only in-flow content moves: backdrops hold still, which gives the parallax, and a running animation
+   on an ancestor would trap a position: fixed overlay inside it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-page-glide] main :is(section:not(:has([data-glide-stop])), [data-glide-stop]) {
+      view-timeline: --glide-part block;
+    }
+    html[data-page-glide] main :is(section:not(:has([data-glide-stop])), [data-glide-stop]) > :not(.absolute, .fixed, .mobility-network) {
+      animation: glide-part-in linear both, glide-part-out linear forwards;
+      animation-timeline: --glide-part, --glide-part;
+      /* The ranges cap at the part's own edges so a short part is fully settled while it rests. */
+      animation-range: entry 0% entry min(100%, 40vh), exit max(0%, calc(100% - 35vh)) exit 100%;
+      /* Firefox's scroll anchoring would chase this movement, pulling the page off where it was sent. */
+      overflow-anchor: none;
+    }
+  }
+}
+/* translate and scale, not transform, so they leave framer-motion's inline transforms alone. */
+@keyframes glide-part-in { from { opacity: 0; translate: 0 clamp(48px, 10vh, 110px); } }
+@keyframes glide-part-out { to { opacity: 0; translate: 0 -5vh; scale: .97; } }
 
 /* Keep the Technology hero aligned with the top-led spacing used by the other routes. */
 .technology-hero {
@@ -487,3 +529,4 @@ html:not(.dark) .editorial-shell main section.bg-gray-50 {
     padding-top: 64px;
   }
 }
+

@@ -2,40 +2,12 @@ import { SiteImage } from '../ui/SiteImage';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { PanInfo } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { ArrowRight, ChevronLeft, ChevronRight, Shield, Heart, Handshake, Quote, X, Plus } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Quote, X } from 'lucide-react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { governmentQuotes } from '../../data/projects';
-
-const MapleLeafSVG = ({ className = '' }: { className?: string }) => (
-  <svg viewBox="-2015 -2000 4030 4030" className={className} fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-    <path d="m-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z" />
-  </svg>
-);
-
-const coreValues = [
-  {
-    icon: Shield,
-    title: 'Safety',
-    description:
-      "Safety is a fundamental right for everyone. Inspired by Vision Zero principles, SCOOTY's commitment to safety is the foundation of our company — expressed in our branding, our technology, and our daily operations.",
-    practices: ['High-visibility livery', 'Geofencing speed control', 'Double hand brakes', 'Running lights & signals'],
-  },
-  {
-    icon: Heart,
-    title: 'Courtesy',
-    description:
-      'Courtesy is critical in making shared mobility work for everyone. We implement it into our planning process, operational best practices and communication to ensure a respectful experience for all.',
-    practices: ['Rider onboarding education', 'Community engagement', 'Pedestrian priority', 'Respectful operations'],
-  },
-  {
-    icon: Handshake,
-    title: 'Partnership',
-    description:
-      "SCOOTY plans, designs and delivers mobility solutions through our community partnerships network. Our plans are guided by collective domain expertise and carefully aligned with municipal vision, goals and policies.",
-    practices: ['Municipal alignment', 'Transit integration', 'Local insights', 'Tailored deployments'],
-  },
-];
+import { CoreValues } from './CoreValues';
+import { CanadaStory } from './CanadaStory';
 
 const CAROUSEL_EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 const REVEAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -266,169 +238,16 @@ const caseStudies = [
 
 export const Projects = () => {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.08 });
-  const [valuesRef, valuesInView] = useInView({ triggerOnce: true, threshold: 0.08 });
   const [quotesRef, quotesInView] = useInView({ triggerOnce: true, threshold: 0.06 });
   const [selectedQuote, setSelectedQuote] = useState<number | null>(null);
-  const [expandedValue, setExpandedValue] = useState<number | null>(null);
-  // Tallest core-value copy block; every card reserves this much so the cards rest at equal
-  // heights without the grid stretching them (which made all three grow when one opened).
-  const valueCopyRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [valueCopyHeight, setValueCopyHeight] = useState(0);
-  useEffect(() => {
-    const blocks = valueCopyRefs.current.filter((el): el is HTMLDivElement => Boolean(el));
-    const measure = () => setValueCopyHeight(Math.max(0, ...blocks.map(el => el.offsetHeight)));
-    const observer = new ResizeObserver(measure);
-    blocks.forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section id="impact" ref={ref} className="relative overflow-hidden">
+    <section id="impact" ref={ref} className="relative overflow-clip">
 
       {/* ── CORE VALUES ── */}
-      <div ref={valuesRef} className="py-16 sm:py-24 ls:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={valuesInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: REVEAL_EASE }}
-            className="text-center mb-12 sm:mb-16"
-          >
-            <div className="relative inline-block isolate">
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FEC001]/20 to-transparent blur-2xl pointer-events-none -z-10"
-              />
-              <p className="text-xs font-bold tracking-[0.2em] text-[#FEC001] uppercase mb-3">
-                What We Stand For
-              </p>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-gray-900 dark:text-white mb-4 tracking-tight">
-                SCOOTY <span className="text-[#FEC001]">Core Values</span>
-              </h2>
-              <div className="flex flex-wrap justify-center items-center gap-x-3 sm:gap-x-5 gap-y-1 px-2 text-[11px] sm:text-sm font-semibold text-gray-400 dark:text-gray-500 tracking-[0.12em] sm:tracking-[0.15em] uppercase">
-                <span>Safety</span>
-                <span className="text-[#FEC001] text-base">·</span>
-                <span>Courtesy</span>
-                <span className="text-[#FEC001] text-base">·</span>
-                <span>Partnership</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* items-start: opening one card must not stretch its row-mates to the same height. */}
-          <div
-            className="grid grid-cols-1 md:grid-cols-3 items-start gap-5 sm:gap-6"
-            style={{ '--value-copy-h': `${valueCopyHeight}px` } as React.CSSProperties}
-          >
-            {coreValues.map((v, i) => {
-              const isCourtesy = v.title === 'Courtesy';
-              const isOutlined = v.title === 'Safety' || v.title === 'Partnership';
-              const cardClasses = isCourtesy
-                ? 'group bg-[#FEC001] rounded-2xl p-7 sm:p-8 border border-[#FEC001] hover:shadow-xl dark:hover:shadow-[0_8px_40px_rgba(254,192,1,0.2)] transition-all duration-300'
-                : isOutlined
-                  ? 'group bg-white dark:bg-[#0A0A0A] rounded-2xl p-7 sm:p-8 border-2 border-[#FEC001] hover:border-[#FEC001] hover:shadow-xl dark:hover:shadow-[0_8px_40px_rgba(254,192,1,0.1)] transition-all duration-300'
-                  : 'group bg-white dark:bg-[#0A0A0A] rounded-2xl p-7 sm:p-8 border border-gray-100 dark:border-white/[0.055] hover:border-[#FEC001]/25 hover:shadow-xl dark:hover:shadow-[0_8px_40px_rgba(254,192,1,0.06)] transition-all duration-300';
-              const iconWrapClasses = isCourtesy
-                ? 'w-11 h-11 sm:w-12 sm:h-12 bg-black/10 border border-black/15 rounded-xl flex items-center justify-center mb-5 transition-all duration-250'
-                : 'w-11 h-11 sm:w-12 sm:h-12 bg-[#FEC001]/[0.08] border border-[#FEC001]/15 rounded-xl flex items-center justify-center mb-5 group-hover:bg-[#FEC001] group-hover:border-[#FEC001] transition-all duration-250';
-              const iconClasses = isCourtesy
-                ? 'w-5 h-5 sm:w-6 sm:h-6 text-black transition-colors duration-250'
-                : 'w-5 h-5 sm:w-6 sm:h-6 text-[#FEC001] group-hover:text-black transition-colors duration-250';
-              const titleClasses = isCourtesy
-                ? 'text-lg sm:text-xl font-bold font-display text-black mb-3 tracking-tight'
-                : 'text-lg sm:text-xl font-bold font-display text-gray-900 dark:text-white mb-3 tracking-tight';
-              const descClasses = isCourtesy
-                ? 'text-black/80 text-sm sm:text-[15px] leading-relaxed'
-                : 'text-gray-500 dark:text-gray-400 text-sm sm:text-[15px] leading-relaxed';
-              const isExpanded = expandedValue === i;
-              const toggleClasses = isCourtesy
-                ? 'inline-flex items-center gap-1.5 mt-5 text-xs font-bold text-black/70 hover:text-black tracking-wider uppercase transition-colors'
-                : 'inline-flex items-center gap-1.5 mt-5 text-xs font-bold text-[#FEC001] hover:text-[#FFD00F] tracking-wider uppercase transition-colors';
-              const chipClasses = isCourtesy
-                ? 'inline-flex items-center px-3 py-1.5 rounded-full bg-black/10 border border-black/15 text-[11px] font-semibold text-black/80'
-                : 'inline-flex items-center px-3 py-1.5 rounded-full bg-[#FEC001]/10 border border-[#FEC001]/25 text-[11px] font-semibold text-gray-700 dark:text-gray-200';
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={valuesInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.55, delay: 0.1 + i * 0.12, ease: REVEAL_EASE }}
-                  className={`editorial-value-card ${cardClasses}`}
-                >
-                  <div className="md:min-h-[var(--value-copy-h)]">
-                    <div ref={el => { valueCopyRefs.current[i] = el; }}>
-                      <div className={iconWrapClasses}>
-                        <v.icon className={iconClasses} />
-                      </div>
-                      <h3 className={titleClasses}>
-                        {v.title}
-                      </h3>
-                      <p className={descClasses}>
-                        {v.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => setExpandedValue(isExpanded ? null : i)}
-                    className={toggleClasses}
-                    aria-expanded={isExpanded}
-                  >
-                    <motion.span
-                      animate={{ rotate: isExpanded ? 45 : 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="inline-flex"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                    </motion.span>
-                    {isExpanded ? 'Hide details' : 'See in action'}
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        key="practices"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3, ease: REVEAL_EASE }}
-                        className="overflow-hidden"
-                      >
-                        <motion.div
-                          className="flex flex-wrap gap-2 pt-4 mt-1"
-                          initial="hidden"
-                          animate="show"
-                          variants={{
-                            hidden: {},
-                            show: { transition: { staggerChildren: 0.05 } },
-                          }}
-                        >
-                          {v.practices.map((p, pi) => (
-                            <motion.span
-                              key={pi}
-                              variants={{
-                                hidden: { opacity: 0, y: 6 },
-                                show: { opacity: 1, y: 0 },
-                              }}
-                              transition={{ duration: 0.25, ease: REVEAL_EASE }}
-                              className={chipClasses}
-                            >
-                              {p}
-                            </motion.span>
-                          ))}
-                        </motion.div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <CoreValues />
 
       {/* ── GOVERNMENT QUOTES ── */}
-      <div ref={quotesRef} className="py-16 sm:py-24 ls:py-8 border-t border-gray-100 dark:border-white/[0.05]">
+      <div ref={quotesRef} data-glide-stop className="py-16 sm:py-24 ls:py-8 border-t border-gray-100 dark:border-white/[0.05]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
@@ -455,40 +274,10 @@ export const Projects = () => {
           onSelect={setSelectedQuote}
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* ── BUILT PROUDLY IN CANADA ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={quotesInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2, ease: REVEAL_EASE }}
-            className="relative isolate text-center mt-14 sm:mt-20 pt-10 sm:pt-12 border-t border-gray-100 dark:border-white/[0.05]"
-          >
-            {/* Soft round glow — same colour as the city animation so it blends seamlessly */}
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 50%, rgba(254,192,1,0.09), rgba(254,192,1,0.04) 32%, rgba(254,192,1,0) 60%), radial-gradient(circle at 50% 50%, rgba(7,7,16,0.82), rgba(7,7,16,0.6) 20%, rgba(7,7,16,0.34) 40%, rgba(7,7,16,0.15) 60%, rgba(7,7,16,0.05) 76%, rgba(7,7,16,0) 90%)',
-              }}
-            />
-            <div className="relative inline-block">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#FEC001] uppercase mb-3">
-                Our Story
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-6">
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-gray-900 dark:text-white tracking-tight">
-                  Built Proudly in <span className="text-yellow-500">Canada</span>
-                </h2>
-                <MapleLeafSVG className="w-9 h-10 sm:w-11 sm:h-12 text-red-500 dark:text-red-400 flex-shrink-0" />
-              </div>
-              <p className="text-base sm:text-lg text-gray-500 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
-                SCOOTY is a 100% owned and operated Canadian company built and developed with local talent that has world-class experience, right here in Ontario. We live in the communities we serve — so we have a deep sense of ownership and passion to bring the latest mobility solutions that meet the needs of our communities.
-              </p>
-            </div>
-          </motion.div>
-        </div>
       </div>
+
+      {/* ── BUILT PROUDLY IN CANADA ── its own full-screen stop */}
+      <CanadaStory />
 
       {/* ── QUOTE MODAL ── */}
       <AnimatePresence>
@@ -516,7 +305,7 @@ export const Projects = () => {
               </div>
               {/* Image header */}
               <div className="relative h-44 sm:h-72">
-                <SiteImage
+                <SiteImage sizes="(min-width: 640px) 672px, 100vw"
                   src={governmentQuotes[selectedQuote].image}
                   alt={governmentQuotes[selectedQuote].name}
                   className="absolute inset-0 w-full h-full object-cover object-top"
@@ -570,7 +359,7 @@ export const Projects = () => {
       </AnimatePresence>
 
       {/* ── CASE STUDIES ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ls:py-8">
+      <div data-glide-stop className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ls:py-8">
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}

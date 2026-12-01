@@ -399,7 +399,8 @@ export const governmentQuotes: GovernmentQuote[] = [
     quote: "At the Ontario Centre of Innovation, we are proud to support made-in-Ontario companies like SCOOTY as they transform bold ideas into real-world solutions. By integrating micromobility with public transit fare systems, SCOOTY is addressing a critical challenge for commuters while positioning Ontario as a leader in sustainable, connected transportation.",
     name: "Claudia Krywiak",
     title: "President & CEO, Ontario Centre of Innovation",
-    image: "/assets/mainPage/QuotesImages/2024MarkhamOVINScootyDemo-048.jpg",
+    image: "/assets/claudia-krywiak.jpg",
+    imagePosition: "50% 22%",
   },
   {
     quote: "I am very pleased to see the successful delivery of the SCOOTY Transit API in partnership with the City of Brampton, Brampton Transit, Metrolinx and the Ontario Vehicle Innovation Network. SCOOTY was incubated at the TMU Brampton Venture Zone, it epitomizes TMU’s community-focused, bold approach to entrepreneurship.",

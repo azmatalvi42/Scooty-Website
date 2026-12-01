@@ -60,7 +60,7 @@ export function RidersHeroVideo() {
       />}
       {canPlay && <button
         type="button"
-        className="absolute top-5 right-5 z-20 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/60 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80"
+        className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/60 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-black/80"
         onClick={() => {
           if (playing) setPaused(true);
           else {

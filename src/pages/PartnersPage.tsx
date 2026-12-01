@@ -329,7 +329,7 @@ const ProudPartnersMarquee = () => (
         Our Proud <span className="text-[#FEC001]">Partners</span>
       </h2>
       <p className="mt-4 text-sm sm:text-base text-gray-500 dark:text-gray-400 max-w-md mx-auto leading-relaxed">
-        Working alongside leading municipalities, transit agencies, and academic institutions across Ontario.
+        Trusted by municipalities, transit agencies and academic institutions across Ontario.
       </p>
     </div>
 
@@ -394,7 +394,7 @@ export const PartnersPage = () => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-base sm:text-lg md:text-xl text-white/90 max-w-xl mx-auto leading-relaxed mb-7 [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.8))]"
           >
-            Building the future of mobility together.
+            Connect your community to transit: vehicles, AI software and operations, delivered as one integrated program.
           </motion.p>
 
           {/* CTA */}
@@ -644,7 +644,7 @@ export const PartnersPage = () => {
                 transition={{ duration: 0.6, delay: index * 0.12 }}
                 className="group relative rounded-3xl overflow-hidden h-72 cursor-pointer"
               >
-                <SiteImage
+                <SiteImage sizes="(min-width: 768px) 50vw, 100vw"
                   src={loc.image}
                   alt={loc.city}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

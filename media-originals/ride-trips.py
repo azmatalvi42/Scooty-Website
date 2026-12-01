@@ -2,7 +2,7 @@
 Builds the home page's ride-trips loop from "Brampton Ride Arcs.gif": removes the city labels, grades
 the arcs, makes the loop seamless and doubles the frame rate. Needs numpy, scipy and Pillow:
 
-    python3 ride-trips.py <work-dir>     # writes <work-dir>/out.rgb (1280x720 rgb24, 25 fps) + poster.png
+    python3 ride-trips.py <work-dir>     # writes <work-dir>/out.rgb (1680x944 rgb24, 25 fps) + poster.png
 
 then encode with the ffmpeg commands in README.md.
 """
@@ -36,7 +36,8 @@ speckle = letters & ((box.max(-1) < 80) | (g > r) | (b > r * 1.4))
 box[speckle] = ground
 
 # 2. Crop away the city caption, suburb names and corner attribution (16:9).
-fr = fr[:, 0:945, 200:1880]
+fr = fr[:, 0:944, 200:1880]  # 1680x944: the source's own pixels, no resampling (full-screen use)
+H, W = fr.shape[1:3]
 
 # 3. Grade: dim the grey street map, lift the arcs and give them a soft glow.
 out = []
@@ -47,11 +48,11 @@ for f in fr:
     lum = f.mean(-1, keepdims=True)
     vivid = np.clip(lum + (f - lum) * 1.35, 0, 255) * 1.12
     g = base * (1 - arc) + vivid * arc
-    small = np.asarray(Image.fromarray(np.clip(vivid * arc, 0, 255).astype(np.uint8)).resize((420, 236), Image.BILINEAR), np.float32)
+    small = np.asarray(Image.fromarray(np.clip(vivid * arc, 0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR), np.float32)
     bloom = np.stack([gaussian_filter(small[..., c], 3) for c in range(3)], -1)
-    bloom = np.asarray(Image.fromarray(np.clip(bloom, 0, 255).astype(np.uint8)).resize((1680, 945), Image.BILINEAR), np.float32)
+    bloom = np.asarray(Image.fromarray(np.clip(bloom, 0, 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)
     g = 255 - (255 - g) * (255 - bloom * .55) / 255  # screen blend
-    out.append(np.asarray(Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize((1280, 720), Image.LANCZOS), np.float32))
+    out.append(np.clip(g, 0, 255))
 out = np.stack(out)
 
 # 4. Seamless loop: crossfade the last K frames into the first K.

@@ -14,7 +14,7 @@ const navLinks = [
   { name: 'Partners',   href: '/partners' },
   { name: 'Blog',       href: '/blog' },
   { name: 'About',      href: '/about' },
-  { name: 'Contact',    href: '/#contact' },
+  { name: 'Contact',    href: 'mailto:partnerships@scooty.ca' },
 ];
 
 const socials = [
@@ -33,15 +33,12 @@ export const Footer = () => (
 
         {/* Nav links */}
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          {navLinks.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className="text-xs text-gray-500 hover:text-white transition-colors duration-200"
-            >
-              {item.name}
-            </Link>
-          ))}
+          {navLinks.map((item) => {
+            const className = 'text-xs text-gray-500 hover:text-white transition-colors duration-200';
+            return item.href.startsWith('mailto:')
+              ? <a key={item.name} href={item.href} className={className}>{item.name}</a>
+              : <Link key={item.name} to={item.href} className={className}>{item.name}</Link>;
+          })}
         </nav>
 
         {/* Socials */}
@@ -69,7 +66,7 @@ export const Footer = () => (
       {/* Bottom row: copyright + legal */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-[11px] text-gray-600">
-          &copy; {new Date().getFullYear()} SCOOTY Technologies Inc. All rights reserved. · 🍁 Proudly Canadian
+          &copy; {new Date().getFullYear()} SCOOTY Technologies Inc. All rights reserved. · Built in Canada, scaling globally
         </p>
         <div className="flex items-center gap-4">
           {['Privacy Policy', 'Terms of Service', 'Cookie Policy'].map((name) => (

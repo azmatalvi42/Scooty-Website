@@ -133,7 +133,7 @@ const cityData: Record<string, {
     tagline: 'Waterfront e-bike adventures along Barrie\'s stunning Georgian Bay shoreline.',
     overview:
       'E-bikes for Barrie\'s lakeside trails and Centennial Park — a clean, fun way to explore Kempenfelt Bay and the waterfront.',
-    heroImage: '/assets/Cities/Barrie/barrie-hero.png',
+    heroImage: '/assets/Partners/barrie-hero-img.png',
     heroPosition: 'center',
     gallery: [
       {
@@ -477,10 +477,11 @@ export const CityPage = () => {
     <div className="min-h-screen bg-white dark:bg-black">
 
       {/* ── HERO ── */}
-      <section ref={heroSectionRef} className="page-hero relative flex items-end overflow-hidden">
+      <section ref={heroSectionRef} className="page-hero relative flex flex-col overflow-hidden">
         <motion.img
           {...imageProps(data.heroImage)}
-          sizes="100vw"
+          // 120% of the screen tall and cropped to cover, then zoomed while scrolling: wider than the viewport.
+          sizes="max(100vw, 215vh)"
           alt={data.name}
           style={{
             y: heroImgY,
@@ -506,7 +507,7 @@ export const CityPage = () => {
         {/* Back link */}
         <Link
           to="/partners"
-          className="absolute top-28 left-4 sm:left-8 z-20 inline-flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium transition-colors"
+          className="absolute top-6 left-4 sm:left-8 z-20 inline-flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           All Locations
@@ -546,24 +547,24 @@ export const CityPage = () => {
             <p className="text-lg md:text-xl text-white/70 max-w-2xl">{data.tagline}</p>
           </motion.div>
         </motion.div>
-      </section>
 
-      {/* ── STATS STRIP ── */}
-      <section className="bg-primary-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            {data.stats.map((stat, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-              >
-                <div className="text-2xl font-bold font-display text-black">{stat.value}</div>
-                <div className="text-black/60 text-xs mt-0.5">{stat.label}</div>
-              </motion.div>
-            ))}
+        {/* Stats strip: part of this scene, so it's on screen while the hero is. */}
+        <div className="relative z-20 w-full shrink-0 bg-primary-500">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+              {data.stats.map((stat, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.08 }}
+                >
+                  <div className="text-2xl font-bold font-display text-black">{stat.value}</div>
+                  <div className="text-black/60 text-xs mt-0.5">{stat.label}</div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -676,7 +677,7 @@ export const CityPage = () => {
                       max={6}
                       className="group relative w-full h-full rounded-3xl overflow-hidden border border-white/10 cursor-pointer shadow-xl shadow-black/40 hover:shadow-primary-500/20 transition-shadow duration-500"
                     >
-                      <SiteImage
+                      <SiteImage sizes="(min-width: 640px) 70vw, 100vw"
                         src={g.src}
                         alt={g.title}
                         className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
@@ -883,7 +884,7 @@ export const CityPage = () => {
 
       {/* ── PREV / NEXT NAV ── */}
       {(currentIndex > 0 || currentIndex < cityOrder.length - 1) && (
-        <section className="py-12 bg-white dark:bg-black border-t border-gray-100 dark:border-white/10">
+        <section data-scene-band className="py-12 bg-white dark:bg-black border-t border-gray-100 dark:border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-8">
             <div className="flex justify-between items-center">
               {currentIndex > 0 ? (

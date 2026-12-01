@@ -19,6 +19,9 @@ export type MobilityScene = {
   traffic: Traffic;
   scenery: Scenery[];
   sprites: Map<Scenery, Sprite>;
+  /** Screen-space rectangles (map units) that must stay clear, e.g. under a route drawn over the map. */
+  blocked?: (left: number, top: number, right: number, bottom: number) => boolean;
+  hideBlimp?: boolean;
 };
 export const MAP_WIDTH = 1400;
 export const MAP_HEIGHT = 1000;
@@ -55,6 +58,13 @@ const VEHICLE_SCALE = 1.5;
 /** Brand artwork painted into the scene; signs fall back to lettering until each image has loaded. */
 const logos: { go: HTMLImageElement | null; scooty: HTMLImageElement | null } = { go: null, scooty: null };
 export function setSceneLogo(kind: keyof typeof logos, image: HTMLImageElement) { logos[kind] = image; }
+/**
+ * Optional colour grade applied to every colour the scene paints (e.g. the night version of the city).
+ * Module-wide, so a caller sets it just before drawing and clears it straight after.
+ */
+let tone: ((color: string) => string) | null = null;
+export function setSceneTone(fn: ((color: string) => string) | null) { tone = fn; }
+const ink = (color: string) => (tone ? tone(color) : color);
 /** GO stations, by the block they occupy beside a railway: one top-left, one right of centre in the hero. */
 export const GO_STATIONS = [{ col: 0, row: 2 }, { col: 6, row: 3 }];
 /** Station platforms span these offsets within their block; trains stop centred on the platform. */
@@ -309,14 +319,14 @@ function clearOfPaths(scenery: Scenery[], traffic: Traffic) {
 
 function polygon(ctx: CanvasRenderingContext2D, points: Point[], fill: string, stroke?: string) {
   ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = .6; ctx.stroke(); }
+  ctx.fillStyle = ink(fill); ctx.fill();
+  if (stroke) { ctx.strokeStyle = ink(stroke); ctx.lineWidth = .6; ctx.stroke(); }
 }
 function plane(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, depth: number, color: string, z = 0) {
   polygon(ctx, [project({ x, y }, z), project({ x: x + width, y }, z), project({ x: x + width, y: y + depth }, z), project({ x, y: y + depth }, z)], color);
 }
 function line(ctx: CanvasRenderingContext2D, a: Point, b: Point, color: string, width = 1) {
-  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.strokeStyle = ink(color); ctx.lineWidth = width; ctx.stroke();
 }
 function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, d: number, h: number, colors: readonly string[], z = 0) {
   const a = { x, y }, b = { x: x + w, y }, c = { x: x + w, y: y + d }, e = { x, y: y + d };
@@ -325,7 +335,7 @@ function box(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, d: 
   polygon(ctx, [project(a, z + h), project(b, z + h), project(c, z + h), project(e, z + h)], colors[0]);
 }
 function ellipse(ctx: CanvasRenderingContext2D, p: Point, rx: number, ry: number, color: string) {
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = ink(color); ctx.fill();
 }
 /** A horizontal disc of world radius `r` (a circle on the ground seen in projection). */
 function disc(ctx: CanvasRenderingContext2D, c: Point, r: number, color: string, z = 0) {
@@ -353,11 +363,11 @@ function flatLogo(ctx: CanvasRenderingContext2D, kind: keyof typeof logos, centr
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.transform(.9 * (cos - sin), .48 * (cos + sin), .9 * (-sin - cos), .48 * (cos - sin), 0, 0);
-  if (pad) { ctx.fillStyle = '#fbfcf7'; ctx.fillRect(-width / 2 - pad, -height / 2 - pad, width + pad * 2, height + pad * 2); }
+  if (pad) { ctx.fillStyle = ink('#fbfcf7'); ctx.fillRect(-width / 2 - pad, -height / 2 - pad, width + pad * 2, height + pad * 2); }
   const image = logos[kind];
   if (image) ctx.drawImage(image, -width / 2, -height / 2, width, height);
   else {
-    ctx.fillStyle = kind === 'go' ? GO_GREEN[1] : '#181916';
+    ctx.fillStyle = ink(kind === 'go' ? GO_GREEN[1] : '#181916');
     ctx.font = `800 ${height * .8}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(kind === 'go' ? 'GO' : 'SCOOTY', 0, 0);
   }
@@ -377,7 +387,7 @@ function wallLogo(ctx: CanvasRenderingContext2D, kind: keyof typeof logos, at: P
   if (image) {
     ctx.drawImage(image, -width / 2, -width * aspect / 2, width, width * aspect);
   } else {
-    ctx.fillStyle = kind === 'go' ? GO_GREEN[1] : '#181916';
+    ctx.fillStyle = ink(kind === 'go' ? GO_GREEN[1] : '#181916');
     ctx.font = `800 ${width * (kind === 'go' ? .55 : .2)}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -393,7 +403,7 @@ function groundArc(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
     const p = project({ x: x + Math.cos(angle) * r, y: y + Math.sin(angle) * r }, z);
     if (!i) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
   }
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  ctx.strokeStyle = ink(color); ctx.lineWidth = width; ctx.stroke();
 }
 function groundOutline(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, d: number, color: string) {
   const points = [{ x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }, { x, y }];
@@ -692,7 +702,7 @@ export function prepareMobilitySprites(scene: MobilityScene, pixelScale: number)
 
 /** Ground and shadows are cached once; buildings are cached separately for correct occlusion. */
 export function drawMobilityMap(ctx: CanvasRenderingContext2D, scene: MobilityScene) {
-  ctx.fillStyle = '#c4df9e'; ctx.fillRect(-1000, -1000, 4000, 4000);
+  ctx.fillStyle = ink('#c4df9e'); ctx.fillRect(-1000, -1000, 4000, 4000);
   plane(ctx, -700, -700, 2400, 2400, '#c0dca0');
   // River, embankments, and a continuous waterfront walking route.
   plane(ctx, -700, RIVER.top, 2400, RIVER.bottom - RIVER.top, '#58afb8');
@@ -841,7 +851,7 @@ function drawBike(ctx: CanvasRenderingContext2D, p: Point, angle: number, varian
   ellipse(ctx, project(p), 3.6 * k, 1.3 * k, '#43585328');
   for (const offset of [-2.5, 2.5]) {
     ctx.beginPath(); const c = at(offset, 1.35); ctx.ellipse(c.x, c.y, 1.3 * k, 1.4 * k, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#2d403d'; ctx.lineWidth = .6 * k; ctx.stroke();
+    ctx.strokeStyle = ink('#2d403d'); ctx.lineWidth = .6 * k; ctx.stroke();
   }
   const frame = ['#e46f5b', '#4f88b5', GOLD][variant % 3];
   line(ctx, at(-2.5, 1.35), at(0, 1.5), frame, .7 * k);
@@ -999,7 +1009,7 @@ function drawBridgeLeaf(ctx: CanvasRenderingContext2D, crossing: Crossing, dir: 
     const height = (s: number) => 1 + Math.sin(Math.PI * (s + 8) / (length * 2 + 16)) * 30;
     ctx.beginPath();
     for (let i = 0; i <= 12; i++) { const s = length * i / 12, q = at(u, s, height(s)); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }
-    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = ink(color); ctx.lineWidth = 3; ctx.stroke();
     for (let i = 1; i < 6; i++) { const s = length * i / 6; line(ctx, at(u, s, 0), at(u, s, height(s)), '#8f8a70', .6); }
   };
   if (hasArch) archLine(x0, '#d6a514');
@@ -1153,7 +1163,7 @@ function drawFerrisWheel(ctx: CanvasRenderingContext2D, field: MobilityScene['fa
   // Screen-space wheel plane; hanging cabins remain upright as the rim turns.
   for (const offset of [-18, 18]) line(ctx, project({ x: p.x + offset, y: p.y + 9 }), center, '#e9dfc2', 3.5);
   ctx.beginPath(); ctx.ellipse(center.x, center.y, radius, radius, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = '#f5eacb'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = ink('#f5eacb'); ctx.lineWidth = 2.5; ctx.stroke();
   const count = compact ? 8 : 12;
   for (let i = 0; i < count; i++) {
     const angle = seconds * .16 + i * Math.PI * 2 / count;
@@ -1302,6 +1312,7 @@ export function drawMobilityFlow(ctx: CanvasRenderingContext2D, scene: MobilityS
     // No post where that corner holds a field or park (it would stand on the pitch).
     if (scene.facilities.some(f => p.x > f.x - 4 && p.x < f.x + f.width + 4 && p.y > f.y - 4 && p.y < f.y + f.depth + 4)) continue;
     if (!seen(p, 20)) continue;
+    if (scene.blocked && signalBlocked(scene, p)) continue;
     const phase = signalPhase(time, col, row);
     entities.push({ depth: p.x + p.y, draw: () => {
       line(ctx, project(p), project(p, 24), '#466775', 1.2);
@@ -1312,11 +1323,17 @@ export function drawMobilityFlow(ctx: CanvasRenderingContext2D, scene: MobilityS
   entities.sort((a, b) => a.depth - b.depth);
   // The blimp flies above the whole city, so it is always drawn last; its shadow lands on the
   // ground along the buildings' sun direction.
-  const blimp = blimpPosition(seconds, view);
-  drawBlimpShadow(ctx, blimp);
+  const blimp = scene.hideBlimp ? null : blimpPosition(seconds, view);
+  if (blimp) drawBlimpShadow(ctx, blimp);
   for (const shadow of groundShadows) shadow();
   for (const entity of entities) entity.draw();
-  drawBlimp(ctx, blimp, seconds);
+  if (blimp) drawBlimp(ctx, blimp, seconds);
+}
+
+/** Whether the signal post standing at `p` (a block corner) reaches into a blocked area. */
+export function signalBlocked(scene: MobilityScene, p: Point) {
+  const foot = project(p), head = project(p, 30);
+  return Boolean(scene.blocked?.(foot.x - 4, head.y, foot.x + 4, foot.y + 2));
 }
 
 /** Screen-space ellipse (radii and rotation) for a 2×2 covariance-style shape matrix. */
@@ -1355,7 +1372,7 @@ function drawBlimpShadow(ctx: CanvasRenderingContext2D, p: BlimpState) {
   const e = shapeEllipse(.81 * (a * a + b * b), .432 * (a * a - b * b), .2304 * (a * a + b * b));
   const ground = project(p);
   ctx.beginPath(); ctx.ellipse(ground.x + p.z * .56, ground.y + p.z * .22, e.rx, e.ry, e.angle, 0, Math.PI * 2);
-  ctx.fillStyle = '#2f4a401f'; ctx.fill();
+  ctx.fillStyle = ink('#2f4a401f'); ctx.fill();
 }
 /** SCOOTY blimp: a shaded ellipsoid envelope with fins and a side-painted wordmark. */
 function drawBlimp(ctx: CanvasRenderingContext2D, p: BlimpState, seconds: number) {
@@ -1371,7 +1388,7 @@ function drawBlimp(ctx: CanvasRenderingContext2D, p: BlimpState, seconds: number
   fin(1, true, '#d39e00'); fin(-1, true, '#b88900'); fin(-1, false, '#b88900');
   // Envelope, lit from the upper left like the buildings.
   const shade = ctx.createRadialGradient(centre.x - body.rx * .3, centre.y - body.ry * .55, 3, centre.x, centre.y, body.rx * 1.05);
-  shade.addColorStop(0, '#fff2b8'); shade.addColorStop(.35, '#fec001'); shade.addColorStop(.8, '#d9a200'); shade.addColorStop(1, '#a87c00');
+  shade.addColorStop(0, ink('#fff2b8')); shade.addColorStop(.35, ink('#fec001')); shade.addColorStop(.8, ink('#d9a200')); shade.addColorStop(1, ink('#a87c00'));
   const outline = () => { ctx.beginPath(); ctx.ellipse(centre.x, centre.y, body.rx, body.ry, body.angle, 0, Math.PI * 2); };
   outline(); ctx.fillStyle = shade; ctx.fill();
   ctx.save();
@@ -1384,12 +1401,12 @@ function drawBlimp(ctx: CanvasRenderingContext2D, p: BlimpState, seconds: number
       const q = at(a * t, b * r * Math.cos(phi), b * r * Math.sin(phi));
       if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
     }
-    ctx.strokeStyle = '#9c740033'; ctx.lineWidth = .8; ctx.stroke();
+    ctx.strokeStyle = ink('#9c740033'); ctx.lineWidth = .8; ctx.stroke();
   }
   // Wordmark painted on the near (+y) flank, following the envelope's axis.
   wallLogo(ctx, 'scooty', at(0, b, 3), a * 1.35);
   ctx.restore();
-  outline(); ctx.strokeStyle = '#9c7400aa'; ctx.lineWidth = .8; ctx.stroke();
+  outline(); ctx.strokeStyle = ink('#9c7400aa'); ctx.lineWidth = .8; ctx.stroke();
   // Near side fin.
   fin(1, false, '#e6ad00');
   // Tail propeller

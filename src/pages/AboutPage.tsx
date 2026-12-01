@@ -1,6 +1,7 @@
 import { useKeepTabInView } from '../hooks/useKeepTabInView';
 import { SiteImage } from '../components/ui/SiteImage';
 import { EditorialCarousel } from '../components/ui/EditorialCarousel';
+import { CanadaStory } from '../components/sections/CanadaStory';
 import { SlideOverlay, CaptionList } from '../components/ui/TabCarouselCaption';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -70,9 +71,9 @@ const TABS = [
   },
   {
     icon: Flag,
-    label: 'Made in Canada',
-    slug: 'made-in-canada',
-    subtitle: 'Proudly Canadian',
+    label: 'Built in Canada',
+    slug: 'built-in-canada',
+    subtitle: 'Where we started',
     description:
       'SCOOTY was founded in Ontario with a simple belief: Canadians deserve world-class mobility technology built right here at home — by a team that understands our cities, winters, and communities.',
     features: [
@@ -204,16 +205,6 @@ const socials = [
   },
 ];
 
-const MapleLeaf = ({ className = '' }: { className?: string }) => (
-  <SiteImage
-    src="/assets/About/maple-leafs.png"
-    alt="Maple leaf"
-    className={`${className} object-contain`}
-    loading="lazy"
-    decoding="async"
-  />
-);
-
 /* ─── Page ────────────────────────────────────────────────────────────────── */
 
 export const AboutPage = () => {
@@ -226,7 +217,6 @@ export const AboutPage = () => {
   const [heroRef, heroInView] = useInView({ triggerOnce: true, threshold: 0.1 });
   const [contentRef] = useInView({ triggerOnce: true, threshold: 0.1 });
   const [missionRef, missionInView] = useInView({ triggerOnce: true, threshold: 0.05 });
-  const [canadaRef, canadaInView] = useInView({ triggerOnce: true, threshold: 0.05 });
   const [socialsRef, socialsInView] = useInView({ triggerOnce: true, threshold: 0.05 });
 
 
@@ -257,7 +247,7 @@ export const AboutPage = () => {
             className="text-5xl sm:text-6xl md:text-7xl font-bold font-display leading-[1.05] tracking-tight mb-5 [filter:drop-shadow(0_2px_20px_rgba(0,0,0,0.9))]"
           >
             <span className="block text-white">Built in Canada.</span>
-            <span className="block text-[#FEC001] mt-2">For Every Community.</span>
+            <span className="block text-[#FEC001] mt-2">Scaling Globally.</span>
           </motion.h1>
 
           <motion.p
@@ -266,7 +256,7 @@ export const AboutPage = () => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-base sm:text-lg md:text-xl text-white/90 max-w-xl mx-auto leading-relaxed [filter:drop-shadow(0_1px_8px_rgba(0,0,0,0.8))]"
           >
-            A Canadian mobility company on a mission to modernize public transit — one community at a time.
+            On a mission to modernize public transit, one community at a time.
           </motion.p>
         </div>
       </section>
@@ -387,75 +377,8 @@ export const AboutPage = () => {
         </div>
       </section>
 
-      {/* ── MADE IN CANADA ── */}
-      <section ref={canadaRef} className="py-24 bg-black relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(234,179,8,0.8) 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="absolute top-0 left-0 w-96 h-96 bg-red-600/8 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary-500/8 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5, rotate: -15 }}
-            animate={canadaInView ? { opacity: 1, scale: 1, rotate: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.2, type: 'spring', stiffness: 120 }}
-            className="flex justify-center mb-8"
-          >
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-600/20 rounded-full blur-2xl scale-150" />
-              <MapleLeaf className="relative w-full max-w-[400px] h-20 text-red-500" />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={canadaInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="inline-flex items-center gap-2 px-5 py-2 bg-red-500/10 border border-red-500/30 rounded-full mb-6"
-          >
-            <span className="text-sm font-semibold text-red-400 tracking-wide uppercase">Proudly Canadian</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={canadaInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.5 }}
-            className="text-4xl md:text-6xl font-bold font-display text-white mb-6 leading-tight"
-          >
-            Made in <span className="text-red-500">Canada</span>.<br />
-            Built for <span className="text-primary-500">Every Community</span>.
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={canadaInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.65 }}
-            className="text-lg text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed"
-          >
-            SCOOTY was founded in Ontario with a simple belief: Canadians deserve world-class mobility technology built right here at home — by a team that understands our cities, our winters, and our communities.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, scaleX: 0 }}
-            animate={canadaInView ? { opacity: 1, scaleX: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            className="flex items-center justify-center mx-auto w-full max-w-[600px] h-80 rounded-lg overflow-hidden mb-12 shadow-lg"
-          >
-            <SiteImage
-              src="/assets/About/canada-mask.png"
-              alt="Canadian flag"
-              className="w-full h-full object-contain"
-              loading="lazy"
-              decoding="async"
-            />
-          </motion.div>
-
-        </div>
-      </section>
+      {/* ── BUILT IN CANADA, SCALING GLOBALLY ── */}
+      <CanadaStory />
 
       {/* ── SOCIALS ── */}
       <section ref={socialsRef} className="py-24 bg-gray-50 dark:bg-navy-900">

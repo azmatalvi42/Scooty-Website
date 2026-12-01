@@ -243,7 +243,7 @@ export const BlogPostPage = () => {
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-all hover:border-[#FEC001]/40 hover:shadow-lg dark:border-white/[0.07] dark:bg-[#0A0A0A]"
                   >
                     <div className="relative h-36 overflow-hidden">
-                      <SiteImage
+                      <SiteImage sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                         src={p.image}
                         alt={p.title}
               className="blog-card-image absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

@@ -50,7 +50,7 @@ const PRODUCTS: Product[] = [
     titleAccent: 'On-Demand',
     titleBottom: 'Mobility',
     description:
-      'Improving the reach of regional transit by resolving the first-and-last-km service gap through on-demand mobility (Transit to Your Doorstep®).',
+      'Improving the reach of regional transit by resolving the first-and-last-km service gap through on-demand mobility (Transit to Your Doorstep™).',
     features: [
       { icon: Route, label: 'First & last-km' },
       { icon: Bus, label: 'Bus · LRT · GO Train' },

@@ -272,7 +272,7 @@ const Sheet = ({ step }: { step: number }) => (
               <MapPin className="h-4 w-4 text-[#94a3b8]" />
             </div>
             <div className="mt-3 flex justify-center">
-              <span className="rounded-full bg-[#FFF4CC] px-3 py-1.5 text-[11px] font-bold text-[#8a6500]">Transit to Your Doorstep®</span>
+              <span className="rounded-full bg-[#FFF4CC] px-3 py-1.5 text-[11px] font-bold text-[#8a6500]">Transit to Your Doorstep™</span>
             </div>
           </>
         )}

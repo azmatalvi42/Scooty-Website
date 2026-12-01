@@ -350,7 +350,7 @@ const NewspaperFront = ({
               </div>
 
               <div className="relative mt-4 aspect-[16/9] overflow-hidden lg:aspect-[16/10]">
-                <SiteImage
+                <SiteImage sizes="(min-width: 1024px) 50vw, 100vw"
                   src={lead.image}
                   alt={lead.title}
                   className="blog-card-image absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
@@ -385,7 +385,7 @@ const NewspaperFront = ({
               className="group relative flex flex-col border-b border-r border-gray-200 transition-colors hover:bg-gray-50 dark:border-white/10 dark:hover:bg-white/[0.03]"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
-                <SiteImage
+                <SiteImage sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   src={p.image}
                   alt={p.title}
                   className="blog-card-image absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"

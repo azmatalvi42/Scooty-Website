@@ -223,6 +223,20 @@ export function createTraffic(): Traffic {
 }
 
 /**
+ * Keeps only every `every`-th bike and every `every`-th scooter (so 1 in `every` of each), for a calmer
+ * scene. Call before the first step: actor ids are positions in `actors`, so they are renumbered.
+ */
+export function thinRiders(traffic: Traffic, every: number) {
+  const seen: Record<string, number> = {};
+  traffic.actors = traffic.actors.filter((actor) => {
+    if (actor.kind !== 'bike' && actor.kind !== 'scooter') return true;
+    seen[actor.kind] = (seen[actor.kind] ?? 0) + 1;
+    return (seen[actor.kind] - 1) % every === 0;
+  });
+  traffic.actors.forEach((actor, i) => { actor.id = i; });
+}
+
+/**
  * Uniform grid of actors, rebuilt each step, so collision queries only look at near neighbours instead
  * of every actor in the city. Actors move under a unit per step, which QUERY_REACH covers.
  */

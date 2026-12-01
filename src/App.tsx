@@ -10,7 +10,13 @@ const ScrollToTop = () => {
   return null;
 };
 
+const PageGlide = () => {
+  usePageGlide(useLocation().pathname);
+  return null;
+};
+
 import { MotionConfig } from 'framer-motion';
+import { usePageGlide } from './hooks/usePageGlide';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -43,6 +49,7 @@ function App() {
       <MotionConfig reducedMotion="user" transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
       <Router>
         <ScrollToTop />
+        <PageGlide />
         <div className="editorial-shell min-h-screen">
           <Navbar />
 
