@@ -135,7 +135,7 @@ export const Navbar = () => {
             <div className="mt-2 flex items-center gap-2 border-t border-[var(--editorial-border)] pt-3 px-1">
               <ThemeToggle />
               <a
-                href="mailto:partnerships@scooty.ca"
+                href="mailto:tech@ridescooty.com"
                 className="flex-1 px-4 py-2.5 bg-[#FEC001] text-black rounded-full text-sm font-bold text-center"
               >
                 Get Started

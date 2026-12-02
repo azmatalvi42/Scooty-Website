@@ -10,7 +10,7 @@
 /** The tab the leads go in. It is created, with a header row, on the first lead or by setup(). */
 const SHEET_NAME = 'RideGuide leads';
 
-/** Who hears about each new lead, e.g. 'partnerships@scooty.ca'. Leave empty to send no email. */
+/** Who hears about each new lead, e.g. 'tech@ridescooty.com'. Leave empty to send no email. */
 const NOTIFY_EMAIL = '';
 
 /** A repeat from the same address inside this window is a double click, not a second lead. */

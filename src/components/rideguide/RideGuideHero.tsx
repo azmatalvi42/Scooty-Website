@@ -1,98 +1,21 @@
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import type { MotionValue } from 'framer-motion';
-import { ArrowLeft, ArrowRight, MapPin, MessageCircle, Radio, Route } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import { SiteImage } from '../ui/SiteImage';
 import { ScrollCue } from '../ui/ScrollCue';
-import { PhoneShell } from './PhoneShell';
+import { RideGuidePlayer } from './RideGuidePlayer';
 
 /*
- * The RideGuide page's hero: three screens from the RideGuide 2.0 prototype, at night, fanned out over
- * the city's transit lines. Left to right they tell a trip: ask where you're headed, follow the plan,
- * and get a way on when a line breaks. The screens are sample data, and the caption says so.
+ * The RideGuide page's hero: the app itself, playing one morning trip on the RideGuide 2.0 prototype's
+ * own screens, over the city's transit lines. The screens are sample data, and the caption says so.
  */
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const CTA = '#1d5fd1';
 const SKY = '#5aa9ff';
 
-type Pose = { left: string; top: string; rotate: number; scale: number; z: number; depth: number; delay: number; float: number };
-
-const SCREENS: { src: string; alt: string; chip: { icon: LucideIcon; label: string; tint: string; place: string }; pose: Pose; eager?: boolean }[] = [
-  {
-    src: '/assets/rideguide/screen-night-home.png',
-    alt: 'RideGuide at night: “Where are you headed?” over a map of transit lines, with saved places and the delays affecting you.',
-    chip: { icon: MessageCircle, label: 'Ask naturally', tint: SKY, place: '-left-4 top-[16%] sm:-left-10' },
-    pose: { left: 'calc(50% - var(--w) / 2 - var(--w) * var(--spread))', top: 'calc(var(--h) * 0.07)', rotate: -7, scale: 0.88, z: 2, depth: -14, delay: 0.35, float: 0.8 },
-  },
-  {
-    src: '/assets/rideguide/screen-night-trip.png',
-    alt: 'A trip planned in RideGuide: leave at 8:00, walk two minutes to platform 2, then Line 1 southbound from Finch to Union.',
-    chip: { icon: Route, label: 'Connect the journey', tint: '#FEC001', place: 'left-1/2 -bottom-4 -translate-x-1/2' },
-    pose: { left: 'calc(50% - var(--w) / 2)', top: '0px', rotate: 0, scale: 1, z: 3, depth: 22, delay: 0.15, float: 0 },
-    eager: true,
-  },
-  {
-    src: '/assets/rideguide/screen-night-recover.png',
-    alt: 'RideGuide when Line 1 stops running: take the shuttle from Finch and still arrive by 9:00, or one of two other ways on.',
-    chip: { icon: Radio, label: 'Stay informed', tint: '#f87171', place: '-right-4 top-[58%] sm:-right-10' },
-    pose: { left: 'calc(50% - var(--w) / 2 + var(--w) * var(--spread))', top: 'calc(var(--h) * 0.07)', rotate: 7, scale: 0.88, z: 2, depth: -14, delay: 0.45, float: 1.6 },
-  },
-];
-
-const Device = ({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) => (
-  <PhoneShell>
-    <SiteImage
-      src={src}
-      alt={alt}
-      sizes="(min-width: 1024px) 290px, 200px"
-      loading={eager ? 'eager' : 'lazy'}
-      fetchPriority={eager ? 'high' : undefined}
-      draggable={false}
-      className="absolute inset-0 h-full w-full select-none"
-    />
-  </PhoneShell>
-);
-
-const Chip = ({ icon: Icon, label, tint, place }: { icon: LucideIcon; label: string; tint: string; place: string }) => (
-  <span className={`absolute z-10 hidden items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#0b1626]/70 py-1.5 pl-1.5 pr-3.5 text-[13px] font-bold text-white backdrop-blur-md sm:inline-flex ${place}`}>
-    <span className="grid h-7 w-7 place-items-center rounded-full" style={{ background: `${tint}26` }}>
-      <Icon className="h-3.5 w-3.5" style={{ color: tint }} />
-    </span>
-    {label}
-  </span>
-);
-
-/** Each phone sits at its own depth, so a moving pointer turns the trio like a scene. */
-const Phone = ({ screen, px, py, still }: { screen: (typeof SCREENS)[number]; px: MotionValue<number>; py: MotionValue<number>; still: boolean }) => {
-  const { pose } = screen;
-  const x = useTransform(px, (v) => v * pose.depth);
-  const y = useTransform(py, (v) => v * pose.depth * 0.6);
-  return (
-    <div className="absolute w-[var(--w)]" style={{ left: pose.left, top: pose.top, zIndex: pose.z }}>
-      <motion.div style={still ? undefined : { x, y }}>
-        <motion.div
-          initial={{ opacity: 0, y: 70, rotate: 0, scale: pose.scale * 0.94 }}
-          animate={{ opacity: 1, y: 0, rotate: pose.rotate, scale: pose.scale }}
-          transition={{ duration: 1.1, delay: pose.delay, ease: EASE }}
-        >
-          <motion.div
-            animate={still ? undefined : { y: [0, -9, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: pose.float }}
-            className="relative"
-          >
-            <Device src={screen.src} alt={screen.alt} eager={screen.eager} />
-            <Chip {...screen.chip} />
-          </motion.div>
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-};
-
-/** The city's lines behind the phones: the colours of the map in the screens, with a pulse running each one. */
+/** The city's lines behind the phone: the colours of the map in the screens, with a pulse running each one. */
 const TransitLines = () => {
   const lines = [
     { d: 'M-40 760 C 260 700, 420 520, 640 470 S 1040 300, 1480 120', color: '#FEC001' },
@@ -117,7 +40,7 @@ const TransitLines = () => {
           />
         </g>
       ))}
-      {/* Stations on the phones' side only, and only where the copy sits beside them rather than above. */}
+      {/* Stations on the phone's side only, and only where the copy sits beside them rather than above. */}
       <g className="hidden lg:inline">
         {[[820, 420], [1040, 300], [1180, 640]].map(([cx, cy]) => (
           <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="5" fill="#0b1626" stroke="#ffffff" strokeOpacity=".35" strokeWidth="2" />
@@ -144,19 +67,6 @@ export const RideGuideHero = ({
   onTalk: () => void;
   onDemo: () => void;
 }) => {
-  const still = useReducedMotion() ?? false;
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const px = useSpring(mx, { stiffness: 60, damping: 18 });
-  const py = useSpring(my, { stiffness: 60, damping: 18 });
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (still || event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    mx.set((event.clientX - box.left) / box.width - 0.5);
-    my.set((event.clientY - box.top) / box.height - 0.5);
-  };
-
   // "Every mode. One journey." → the second sentence carries the colour.
   const [first, ...rest] = headline.split('. ');
   const second = rest.join('. ');
@@ -164,8 +74,6 @@ export const RideGuideHero = ({
   return (
     <section
       ref={heroRef}
-      onPointerMove={onPointerMove}
-      onPointerLeave={() => { mx.set(0); my.set(0); }}
       className="relative isolate min-h-[100svh] overflow-hidden"
       style={{
         justifyContent: 'center',
@@ -218,7 +126,7 @@ export const RideGuideHero = ({
               Talk to our team
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-            <ScrollCue label="See it in action" onClick={onDemo} />
+            <ScrollCue label="See how it works" onClick={onDemo} />
           </motion.div>
 
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.4 }} className="mt-8 flex max-w-xl items-start gap-2 border-t border-white/10 pt-5 text-[13px] leading-snug text-white/55">
@@ -227,19 +135,15 @@ export const RideGuideHero = ({
           </motion.p>
         </div>
 
-        <div>
-          <div
-            className="relative mx-auto w-full [--spread:0.52] [--w:min(43vw,200px)] lg:[--spread:0.64] lg:[--w:clamp(190px,min(19vw,33svh),290px)]"
-            style={{ ['--h' as string]: 'calc(var(--w) * 2.168)', height: 'calc(var(--w) * 2.168 * 1.08)' }}
-          >
-            {/* A pool of light under the trio. */}
-            <div aria-hidden className="pointer-events-none absolute left-1/2 top-[55%] h-[60%] w-[110%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-3xl" style={{ background: 'radial-gradient(closest-side, rgba(59,130,246,.55), transparent)' }} />
-            {SCREENS.map((screen) => (
-              <Phone key={screen.src} screen={screen} px={px} py={py} still={still} />
-            ))}
-          </div>
-          <p className="mt-8 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-white/35">RideGuide app prototype · sample data</p>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.15, ease: EASE }}
+          className="[--w:min(66vw,270px)] lg:[--w:clamp(220px,calc((100svh_-_300px)/2.168),300px)]"
+        >
+          <RideGuidePlayer float sizes="(min-width: 1024px) 300px, 270px" />
+          <p className="mt-2 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-white/35">RideGuide app prototype · sample data</p>
+        </motion.div>
       </div>
     </section>
   );

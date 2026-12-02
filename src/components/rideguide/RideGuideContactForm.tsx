@@ -10,7 +10,7 @@ import { RIDEGUIDE_FORM_URL, submitLead, visitContext } from '../../lib/leads';
  * falls back to a pre-filled email if that fails, so an enquiry is never lost.
  */
 
-const CONTACT_EMAIL = 'partnerships@scooty.ca';
+const CONTACT_EMAIL = 'tech@ridescooty.com';
 const BLUE = '#3b82f6';
 const CTA = '#1d5fd1'; // RideGuide blue dark enough for white text
 const INK = '#0a2540';

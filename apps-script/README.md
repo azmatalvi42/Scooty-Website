@@ -6,7 +6,7 @@ The contact form on `/rideguide` sends each enquiry to a Google Apps Script web 
 
 1. **Create the Sheet.** In Google Drive, make a new Google Sheet, for example *SCOOTY website leads*. Use the Google account that should own the leads.
 2. **Add the script.** In the Sheet, open **Extensions → Apps Script**. Delete the sample code, paste in the whole of [`rideguide-leads.gs`](./rideguide-leads.gs), and save.
-3. **Choose who gets emailed (optional).** Near the top of the script, set `NOTIFY_EMAIL`, for example `'partnerships@scooty.ca'`. Leave it as `''` to only record leads in the Sheet.
+3. **Choose who gets emailed (optional).** Near the top of the script, set `NOTIFY_EMAIL`, for example `'tech@ridescooty.com'`. Leave it as `''` to only record leads in the Sheet.
 4. **Authorize.** In the function menu above the editor, choose `setup` and click **Run**. Approve the permissions prompt. This also creates the *RideGuide leads* tab with its header row.
 5. **Deploy.** Click **Deploy → New deployment**, choose the type **Web app**, and set:
    - **Execute as:** Me
@@ -36,4 +36,4 @@ Edit and save the script, then go to **Deploy → Manage deployments**, click th
 - Values that start with `=`, `+`, `-` or `@` get a leading apostrophe, so the Sheet stores them as text and never runs them as formulas.
 - Each row also records the page, the referrer and any `utm_*` campaign parameters, so you can see which links bring leads.
 
-If the URL isn't set or the request fails, the form tells the visitor and offers a pre-filled email to partnerships@scooty.ca instead, so no lead is lost.
+If the URL isn't set or the request fails, the form tells the visitor and offers a pre-filled email to tech@ridescooty.com instead, so no lead is lost.

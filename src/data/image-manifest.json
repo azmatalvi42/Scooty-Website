@@ -539,24 +539,6 @@
     "width": 436,
     "height": 429
   },
-  "/assets/rideguide/screen-night-home.png": {
-    "src": "/assets/optimized/assets-rideguide-screen-night-home-786.webp",
-    "srcSet": "/assets/optimized/assets-rideguide-screen-night-home-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-home-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-home-786.webp 786w",
-    "width": 786,
-    "height": 1704
-  },
-  "/assets/rideguide/screen-night-recover.png": {
-    "src": "/assets/optimized/assets-rideguide-screen-night-recover-786.webp",
-    "srcSet": "/assets/optimized/assets-rideguide-screen-night-recover-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-recover-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-recover-786.webp 786w",
-    "width": 786,
-    "height": 1704
-  },
-  "/assets/rideguide/screen-night-trip.png": {
-    "src": "/assets/optimized/assets-rideguide-screen-night-trip-786.webp",
-    "srcSet": "/assets/optimized/assets-rideguide-screen-night-trip-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-trip-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-trip-786.webp 786w",
-    "width": 786,
-    "height": 1704
-  },
   "/assets/rideguide/tour/01-ask.png": {
     "src": "/assets/optimized/assets-rideguide-tour-01-ask-786.webp",
     "srcSet": "/assets/optimized/assets-rideguide-tour-01-ask-240.webp 240w, /assets/optimized/assets-rideguide-tour-01-ask-480.webp 480w, /assets/optimized/assets-rideguide-tour-01-ask-786.webp 786w",

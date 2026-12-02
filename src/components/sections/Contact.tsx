@@ -96,10 +96,10 @@ export const Contact = () => {
                 <div>
                   <div className="text-xs text-gray-400 dark:text-gray-500">Email us directly</div>
                   <a
-                    href="mailto:partnerships@scooty.ca"
+                    href="mailto:tech@ridescooty.com"
                     className="text-sm font-semibold text-gray-900 dark:text-white hover:text-[#FEC001] transition-colors duration-200"
                   >
-                    partnerships@scooty.ca
+                    tech@ridescooty.com
                   </a>
                 </div>
               </div>

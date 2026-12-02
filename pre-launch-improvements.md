@@ -162,7 +162,7 @@ The SCOOTY site is visually confident and well-animated, with a cohesive dark "A
 | Sev | Finding | File:Line | Recommendation | Effort |
 |-----|---------|-----------|----------------|--------|
 | **P0** | Homepage Contact/Get Started/Learn More/Download CTAs scroll to a `#contact` that doesn't exist (Contact.tsx never imported) | `Navbar.tsx:48-55,179,255`, `Footer.tsx:17`, `Services.tsx:192-194`, `ChatbotDemo.tsx:117` | Render `<Contact/>` on HomePage, or repoint to `mailto:`/store URLs/`/riders` | M |
-| **P0** | Partners/City primary CTAs are bare `<button>`s with no onClick/href | `PartnersPage.tsx:474-481,1022-1029`, `CityPage.tsx:842-849` | Wrap in `Link`/`<a href="mailto:partnerships@scooty.ca">`/lead form | S–M |
+| **P0** | Partners/City primary CTAs are bare `<button>`s with no onClick/href | `PartnersPage.tsx:474-481,1022-1029`, `CityPage.tsx:842-849` | Wrap in `Link`/`<a href="mailto:tech@ridescooty.com">`/lead form | S–M |
 | **P0** | Riders/About download + social/"Learn More" CTAs dead (`href="#"`/inert) | `RidersPage.tsx:210-235`, `RiderDetailPage.tsx:82`, `AboutPage.tsx:137-178,393-400` | Real store URLs or "Coming soon"/waitlist; real social URLs or remove | S–M |
 | **P1** | Metrolinx city page orphaned from Partners grid yet appears in city pager as a peer | `PartnersPage.tsx:188-242` vs `CityPage.tsx:318-369` | Add a distinct Metrolinx card to `locations`, or remove from `cityOrder`/`nextCity` | S |
 | **P1** | Section content can stay permanently invisible if `useInView` never fires (opacity:0 start) | `TechnologyPage.tsx:574-857`, `PartnersPage.tsx:449-482`, `AboutPage.tsx:230-279` | Use `whileInView` with `viewport={{once:true,amount:0.15}}` or render visible-by-default | M |

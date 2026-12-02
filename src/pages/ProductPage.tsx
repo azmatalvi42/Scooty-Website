@@ -17,7 +17,7 @@ import { glideToElement } from '../hooks/usePageGlide';
 type Product = (typeof products)[number];
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
-const PARTNERSHIPS = 'mailto:partnerships@scooty.ca';
+const PARTNERSHIPS = 'mailto:tech@ridescooty.com';
 
 /** Each product's accent, the ink that reads on its panel, and the interactive demo that shows it working. */
 const LOOK = {

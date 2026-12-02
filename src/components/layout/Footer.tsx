@@ -14,14 +14,14 @@ const navLinks = [
   { name: 'Partners',   href: '/partners' },
   { name: 'Blog',       href: '/blog' },
   { name: 'About',      href: '/about' },
-  { name: 'Contact',    href: 'mailto:partnerships@scooty.ca' },
+  { name: 'Contact',    href: 'mailto:tech@ridescooty.com' },
 ];
 
 const socials = [
   { icon: Linkedin,  href: 'https://linkedin.com/company/ridescooty', label: 'LinkedIn' },
   { icon: Twitter,   href: 'https://twitter.com/ridescooty',          label: 'Twitter' },
   { icon: TikTokIcon, href: 'https://tiktok.com/@ride.scooty',       label: 'TikTok' },
-  { icon: Mail,      href: 'mailto:partnerships@scooty.ca',           label: 'Email' },
+  { icon: Mail,      href: 'mailto:tech@ridescooty.com',           label: 'Email' },
 ];
 
 export const Footer = () => (

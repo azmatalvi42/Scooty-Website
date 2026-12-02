@@ -6,18 +6,20 @@ import { useInView } from 'react-intersection-observer';
 import { ArrowRight, Check, Footprints, LifeBuoy, MessageCircle, Radio, Route, Train } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { products } from '../data/products';
-import { RideGuideDemo, ScooterIcon } from '../components/tech/RideGuideDemo';
+import { ScooterIcon } from '../components/tech/RideGuideDemo';
 import { PROMPTS } from '../components/tech/rideGuidePrompts';
 import { RideGuideContactForm } from '../components/rideguide/RideGuideContactForm';
 import { RideGuideHero } from '../components/rideguide/RideGuideHero';
+import { RideGuideStory } from '../components/rideguide/RideGuideStory';
 import { SiteImage } from '../components/ui/SiteImage';
 import { glideToElement } from '../hooks/usePageGlide';
 
 /*
- * SCOOTY AI RideGuide's own page, built to turn interest into a conversation: the app's own screens,
- * then the product working on a phone, how a trip goes, what it does, the team's real cities, and the enquiry form.
+ * SCOOTY AI RideGuide's own page, built to turn interest into a conversation: the app playing one trip on its
+ * own screens, what it guides you through, a trip planned and taken step by step, what it does, the team's
+ * real cities, and the enquiry form.
  * Every claim comes from the site's existing RideGuide copy (data/products.ts, the Technology page) and
- * the demo's own sample prompts; nothing here is new fact.
+ * the demo's own sample prompts; the app screens are the RideGuide 2.0 prototype's, on sample data.
  */
 
 const rideGuide = products.find((p) => p.slug === 'ai-rideguide')!;
@@ -29,12 +31,6 @@ const BLUE = '#3b82f6'; // the RideGuide logo's blue
 const SKY = '#5aa9ff';
 const CTA = '#1d5fd1'; // RideGuide blue dark enough for white text
 const INK = '#0a2540'; // the logo's navy
-const NIGHT = '#0b1016'; // the demo phone's screen
-
-const FEATURE_ICONS: Record<string, LucideIcon> = { 'Ask naturally': MessageCircle, 'Stay informed': Radio, 'Connect the journey': Route };
-
-/** The questions a rider might ask at each step: the demo's own prompts. */
-const STEP_PROMPTS = ['fastest', 'updates', 'leave'];
 
 const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
@@ -45,99 +41,46 @@ const Reveal = ({ children, delay = 0, className }: { children: ReactNode; delay
   );
 };
 
-const PrimaryCta = ({ onClick, children, className = '' }: { onClick: () => void; children: ReactNode; className?: string }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={`group inline-flex h-12 items-center gap-2 rounded-full px-6 text-sm font-bold text-white transition-[filter] hover:brightness-110 sm:text-[15px] ${className}`}
-    style={{ background: CTA }}
-  >
-    {children}
-    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-  </button>
-);
+/* ── 2. Guidance for the whole journey: what it helps with, at a glance ───────────────────────── */
 
-/** A rider's question, drawn as in the demo's chat. */
-const AskBubble = ({ children }: { children: ReactNode }) => (
-  <span className="inline-block rounded-[18px] rounded-br-md bg-[#FEC001] px-3.5 py-2 text-[13px] font-semibold leading-snug text-black">{children}</span>
-);
+const GUIDANCE: { icon: LucideIcon; title: string }[] = [
+  { icon: MessageCircle, title: 'Ask naturally' },
+  { icon: Route, title: 'Connect the journey' },
+  { icon: Radio, title: 'Stay informed' },
+].map((g) => ({ ...g, title: rideGuide.features.find((f) => f.title === g.title)!.title }));
 
-/* ── 2. The demo: RideGuide working on a rider's phone ──────────────────────────────────────── */
-
-const Demo = ({ demoRef, onTalk }: { demoRef: (el: HTMLElement | null) => void; onTalk: () => void }) => (
-  <section ref={demoRef} id="demo" className="relative overflow-hidden pb-16 pt-28 sm:py-20" style={{ background: NIGHT }}>
-    <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 50% at 80% 45%, ${BLUE}22, transparent 70%)` }} />
-    <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
-      <Reveal>
-        <p className="mb-3 text-sm font-bold" style={{ color: SKY }}>{rideGuide.tagline}</p>
+const Guidance = () => (
+  // A band, not a full-screen scene: it bridges the hero and the story.
+  <section data-scene-band className="relative overflow-hidden py-16 sm:py-20" style={{ background: '#050d18' }}>
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Reveal className="text-center">
         <h2 className="font-display font-bold tracking-tight text-white">{rideGuide.sectionTitle}</h2>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">{rideGuide.introduction}</p>
-        <ul className="mt-8 max-w-xl">
-          {rideGuide.features.map((feature) => {
-            const Icon = FEATURE_ICONS[feature.title] ?? Route;
-            return (
-              <li key={feature.title} className="flex gap-4 border-t border-white/15 py-4">
-                <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full" style={{ background: `${BLUE}26` }}>
-                  <Icon className="h-5 w-5" style={{ color: SKY }} />
-                </span>
-                <div>
-                  <p className="font-semibold text-white">{feature.title}</p>
-                  <p className="mt-1 text-[15px] leading-relaxed text-white/65">{feature.text}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-        <PrimaryCta onClick={onTalk} className="mt-4">Bring RideGuide to your riders</PrimaryCta>
       </Reveal>
-      <RideGuideDemo />
+      <ul className="mx-auto mt-10 grid max-w-4xl grid-cols-3 gap-3 sm:mt-12 sm:gap-8">
+        {GUIDANCE.map(({ icon: Icon, title }, i) => (
+          <li key={title}>
+            <Reveal delay={0.1 + i * 0.12} className="flex flex-col items-center text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl sm:h-16 sm:w-16" style={{ background: `linear-gradient(160deg, ${BLUE}, ${CTA})`, boxShadow: `0 12px 30px -10px ${BLUE}99` }}>
+                <Icon className="h-6 w-6 text-white sm:h-7 sm:w-7" />
+              </span>
+              <span className="mt-4 text-[15px] font-bold leading-snug text-white sm:text-lg">{title}</span>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 );
 
-/* ── 3. How a trip goes: Plan. Connect. Go. ──────────────────────────────────────────────────── */
+/* ── 3. How it works: Plan. Connect. Go., played out on a trip ──────────────────────────────── */
 
-const Steps = () => {
-  const [lineRef, lineInView] = useInView({ triggerOnce: true, threshold: 0.4 });
-  return (
-    <section className="pb-16 pt-28 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="max-w-3xl">
-          <p className="mb-3 text-sm font-bold" style={{ color: CTA }}>How it works</p>
-          <h2 className="font-display font-bold tracking-tight text-gray-900 dark:text-white">{rideGuide.workflowTitle}</h2>
-          <p className="mt-5 text-base leading-relaxed text-gray-500 sm:text-lg">{rideGuide.features.find((f) => f.title === 'Connect the journey')?.text}</p>
-        </Reveal>
-
-        <ol ref={lineRef} className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          {/* The route runs on from step to step, as the trip does. */}
-          <motion.span
-            aria-hidden
-            className="absolute left-6 top-[22px] hidden h-1 rounded-full md:block"
-            style={{ right: 'calc(33.333% - 2.833rem)', background: `linear-gradient(90deg, ${BLUE}, ${SKY})`, transformOrigin: '0% 50%' }}
-            initial={{ scaleX: 0 }}
-            animate={lineInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-          />
-          <span aria-hidden className="absolute bottom-6 left-[22px] top-6 w-1 rounded-full md:hidden" style={{ background: `${BLUE}40` }} />
-          {rideGuide.steps.map((step, i) => (
-            <li key={step} className="relative pl-16 pt-2.5 md:pl-0 md:pt-0">
-              <Reveal delay={0.15 + i * 0.15}>
-                <span className="absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-full text-lg font-bold text-white md:relative" style={{ background: CTA }}>
-                  {i + 1}
-                </span>
-                <p className="text-lg font-semibold leading-snug text-gray-900 dark:text-white md:mt-6 md:min-h-[3.25rem]">{step}</p>
-                <div className="mt-4">
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500">Try asking</p>
-                  <AskBubble>{prompt(STEP_PROMPTS[i]).text}</AskBubble>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-};
+const Story = ({ storyRef }: { storyRef: (el: HTMLElement | null) => void }) => (
+  <section ref={storyRef} id="how-it-works" className="pb-16 pt-28 sm:py-20 lg:py-12">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <RideGuideStory eyebrow="How it works" title={rideGuide.workflowTitle} steps={rideGuide.steps} />
+    </div>
+  </section>
+);
 
 /* ── 4. What it does: a bento of the four capabilities, and every mode ───────────────────────── */
 
@@ -380,19 +323,23 @@ const Dock = ({ show, onTalk }: { show: boolean; onTalk: () => void }) => (
 );
 
 export function RideGuidePage() {
-  const demoEl = useRef<HTMLElement | null>(null);
+  const storyEl = useRef<HTMLElement | null>(null);
   const contactEl = useRef<HTMLElement | null>(null);
   const [heroInViewRef, heroInView] = useInView({ initialInView: true, threshold: 0.2 });
   const [contactInViewRef, contactInView] = useInView({ threshold: 0.1 });
+  const [storyInViewRef, storyInView] = useInView({ threshold: 0.25 });
 
-  const demoRef = useCallback((el: HTMLElement | null) => { demoEl.current = el; }, []);
+  const storyRef = useCallback((el: HTMLElement | null) => {
+    storyEl.current = el;
+    storyInViewRef(el);
+  }, [storyInViewRef]);
   const contactRef = useCallback((el: HTMLElement | null) => {
     contactEl.current = el;
     contactInViewRef(el);
   }, [contactInViewRef]);
 
   const toContact = () => glideToElement(contactEl.current);
-  const toDemo = () => glideToElement(demoEl.current);
+  const toStory = () => glideToElement(storyEl.current);
 
   return (
     <div>
@@ -403,14 +350,15 @@ export function RideGuidePage() {
         tagline={rideGuide.tagline}
         trust={<>From the team behind SCOOTY in {micromobility.cities.map((c) => c.city).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</>}
         onTalk={toContact}
-        onDemo={toDemo}
+        onDemo={toStory}
       />
-      <Demo demoRef={demoRef} onTalk={toContact} />
-      <Steps />
+      <Guidance />
+      <Story storyRef={storyRef} />
       <Capabilities />
       <FirstKilometre />
       <Contact contactRef={contactRef} />
-      <Dock show={!heroInView && !contactInView} onTalk={toContact} />
+      {/* Out of the way where it would cover the story on a phone, and at the form, which has its own button. */}
+      <Dock show={!heroInView && !storyInView && !contactInView} onTalk={toContact} />
     </div>
   );
 }
