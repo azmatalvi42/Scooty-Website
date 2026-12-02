@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { ArrowUp, Bot, Check, ChevronLeft, Footprints, Mic, RotateCcw, Train } from 'lucide-react';
 import { PhoneFrame, DemoNote } from './PhoneFrame';
+import { PROMPTS } from './rideGuidePrompts';
+import type { CardKind } from './rideGuidePrompts';
 
 /*
  * SCOOTY AI RideGuide as a chat on the rider's phone: answers stream in and come with the card
@@ -10,15 +12,7 @@ import { PhoneFrame, DemoNote } from './PhoneFrame';
  * the Riders page (blue = designated parking, photo to end a ride); times are sample data.
  */
 
-type CardKind = 'route' | 'service' | 'leave' | 'parking';
 type Msg = { id: number; from: 'user' | 'ai'; text: string; card?: CardKind };
-
-const PROMPTS: { id: string; text: string; reply: string; card: CardKind }[] = [
-  { id: 'fastest', text: 'Fastest way to the GO station?', reply: 'Walk 2 min to a SCOOTY, ride about 8 min, and you’ll make the 9:14 train.', card: 'route' },
-  { id: 'updates', text: 'Any service updates on my route?', reply: 'All clear right now.', card: 'service' },
-  { id: 'leave', text: 'When should I leave?', reply: 'Leave by 8:58 to catch the 9:14 without rushing.', card: 'leave' },
-  { id: 'parking', text: 'Where do I park at the station?', reply: 'Use the blue designated zone by the entrance.', card: 'parking' },
-];
 
 const GREETING: Msg = { id: 0, from: 'ai', text: 'Hi! I can plan trips, check service updates and help with your ride. Where to today?' };
 
@@ -30,7 +24,7 @@ const Leg = ({ icon, label, sub, tone }: { icon: React.ReactNode; label: string;
   </div>
 );
 
-const ScooterIcon = () => (
+export const ScooterIcon = () => (
   <svg viewBox="-9 -9 18 18" className="h-4 w-4" fill="none" stroke="#111" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M1.5-5.5h3M3-5.5l2.2 8.3M-5.5 2.8h8.7" /><circle cx="-5.3" cy="3.6" r="1.7" /><circle cx="5.5" cy="3.6" r="1.7" />
   </svg>

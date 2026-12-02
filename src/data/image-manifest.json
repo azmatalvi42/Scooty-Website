@@ -533,6 +533,90 @@
     "width": 1800,
     "height": 484
   },
+  "/assets/rideguide/rideguide-mark.png": {
+    "src": "/assets/optimized/assets-rideguide-rideguide-mark-436.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-rideguide-mark-240.webp 240w, /assets/optimized/assets-rideguide-rideguide-mark-436.webp 436w",
+    "width": 436,
+    "height": 429
+  },
+  "/assets/rideguide/screen-night-home.png": {
+    "src": "/assets/optimized/assets-rideguide-screen-night-home-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-screen-night-home-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-home-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-home-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/screen-night-recover.png": {
+    "src": "/assets/optimized/assets-rideguide-screen-night-recover-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-screen-night-recover-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-recover-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-recover-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/screen-night-trip.png": {
+    "src": "/assets/optimized/assets-rideguide-screen-night-trip-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-screen-night-trip-240.webp 240w, /assets/optimized/assets-rideguide-screen-night-trip-480.webp 480w, /assets/optimized/assets-rideguide-screen-night-trip-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/01-ask.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-01-ask-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-01-ask-240.webp 240w, /assets/optimized/assets-rideguide-tour-01-ask-480.webp 480w, /assets/optimized/assets-rideguide-tour-01-ask-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/02-plans.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-02-plans-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-02-plans-240.webp 240w, /assets/optimized/assets-rideguide-tour-02-plans-480.webp 480w, /assets/optimized/assets-rideguide-tour-02-plans-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/03-trip.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-03-trip-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-03-trip-240.webp 240w, /assets/optimized/assets-rideguide-tour-03-trip-480.webp 480w, /assets/optimized/assets-rideguide-tour-03-trip-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/04-before.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-04-before-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-04-before-240.webp 240w, /assets/optimized/assets-rideguide-tour-04-before-480.webp 480w, /assets/optimized/assets-rideguide-tour-04-before-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/05-walk.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-05-walk-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-05-walk-240.webp 240w, /assets/optimized/assets-rideguide-tour-05-walk-480.webp 480w, /assets/optimized/assets-rideguide-tour-05-walk-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/06-platform.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-06-platform-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-06-platform-240.webp 240w, /assets/optimized/assets-rideguide-tour-06-platform-480.webp 480w, /assets/optimized/assets-rideguide-tour-06-platform-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/07-replanning.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-07-replanning-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-07-replanning-240.webp 240w, /assets/optimized/assets-rideguide-tour-07-replanning-480.webp 480w, /assets/optimized/assets-rideguide-tour-07-replanning-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/08-ways-on.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-08-ways-on-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-08-ways-on-240.webp 240w, /assets/optimized/assets-rideguide-tour-08-ways-on-480.webp 480w, /assets/optimized/assets-rideguide-tour-08-ways-on-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/09-back-on-plan.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-09-back-on-plan-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-09-back-on-plan-240.webp 240w, /assets/optimized/assets-rideguide-tour-09-back-on-plan-480.webp 480w, /assets/optimized/assets-rideguide-tour-09-back-on-plan-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
+  "/assets/rideguide/tour/10-arrived.png": {
+    "src": "/assets/optimized/assets-rideguide-tour-10-arrived-786.webp",
+    "srcSet": "/assets/optimized/assets-rideguide-tour-10-arrived-240.webp 240w, /assets/optimized/assets-rideguide-tour-10-arrived-480.webp 480w, /assets/optimized/assets-rideguide-tour-10-arrived-786.webp 786w",
+    "width": 786,
+    "height": 1704
+  },
   "/assets/scooty-logo-tm.png": {
     "src": "/assets/optimized/assets-scooty-logo-tm-500.webp",
     "srcSet": "/assets/optimized/assets-scooty-logo-tm-240.webp 240w, /assets/optimized/assets-scooty-logo-tm-480.webp 480w, /assets/optimized/assets-scooty-logo-tm-500.webp 500w",

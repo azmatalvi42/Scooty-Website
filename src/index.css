@@ -530,3 +530,10 @@ html[data-page-glide] main :is(section:not(:has([data-glide-stop])), [data-glide
   }
 }
 
+
+/* RideGuide enquiry form: the focus ring hugs each field rather than floating off it like the site default. */
+.editorial-shell .lead-field:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
+/* RideGuide hero: a pulse runs along each transit line behind the phones (pathLength is 1000). */
+.rg-hero-pulse { animation: rg-hero-pulse 9s linear infinite; }
+@keyframes rg-hero-pulse { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .rg-hero-pulse { animation: none; opacity: 0 !important; } }

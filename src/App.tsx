@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 
 const ScrollToTop = () => {
@@ -29,6 +29,7 @@ import { RidersPage } from './pages/RidersPage';
 import { RiderDetailPage } from './pages/RiderDetailPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { ProductPage } from './pages/ProductPage';
+import { RideGuidePage } from './pages/RideGuidePage';
 import { CityPage } from './pages/CityPage';
 import { AboutPage } from './pages/AboutPage';
 import { RideLogPage } from './pages/RideLogPage';
@@ -60,6 +61,9 @@ function App() {
               <Route path="/riders/:topic" element={<RiderDetailPage />} />
               <Route path="/partners" element={<PartnersPage />} />
               <Route path="/partners/:city" element={<CityPage />} />
+              <Route path="/rideguide" element={<RideGuidePage />} />
+              {/* RideGuide has its own page now; the old product URL, which the home carousel links to, leads there. */}
+              <Route path="/products/ai-rideguide" element={<Navigate to="/rideguide" replace />} />
               <Route path="/products/:productSlug" element={<ProductPage />} />
               <Route path="/blog" element={<RideLogPage />} />
               <Route path="/blog/:slug" element={<BlogPostPage />} />
