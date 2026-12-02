@@ -643,7 +643,7 @@ const GoScreen = ({ id, rideIndex }: { id: BeatId; rideIndex: number }) => {
 
 /* ── The story ────────────────────────────────────────────────────────────────────────────────── */
 
-export const RideGuideStory = ({ eyebrow, title, steps }: { eyebrow: string; title: string; steps: string[] }) => {
+export const RideGuideStory = ({ title }: { title: string }) => {
   const still = useReducedMotion() ?? false;
   const [inViewRef, inView] = useInView({ threshold: 0.35 });
   const stageEl = useRef<HTMLDivElement | null>(null);
@@ -758,38 +758,18 @@ export const RideGuideStory = ({ eyebrow, title, steps }: { eyebrow: string; tit
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-        <div>
-          <p className="mb-3 text-sm font-bold text-[#1d5fd1] dark:text-[#5aa9ff]">{eyebrow}</p>
-          {/* The heading lights up word by word as the story reaches each step. */}
-          <h2 className="font-display font-bold tracking-tight">
-            {words.map((word, i) => (
-              <span
-                key={word}
-                className={`transition-colors duration-500 ${i === step ? 'text-[#1d5fd1] dark:text-[#5aa9ff]' : i < step ? 'text-gray-900 dark:text-white' : 'text-gray-300 dark:text-white/25'}`}
-              >
-                {word}
-                {i < words.length - 1 ? ' ' : ''}
-              </span>
-            ))}
-          </h2>
-        </div>
-        <div className="min-h-[3.5rem] lg:max-w-md lg:pb-1.5">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={step}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.3 }}
-              className="text-base leading-relaxed text-gray-600 dark:text-white/70 sm:text-lg"
-            >
-              <span className="mr-2 font-bold tabular-nums text-[#1d5fd1] dark:text-[#5aa9ff]">{step + 1}/{steps.length}</span>
-              {steps[step]}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-      </div>
+      {/* The heading lights up word by word as the story reaches each step. */}
+      <h2 className="font-display font-bold tracking-tight">
+        {words.map((word, i) => (
+          <span
+            key={word}
+            className={`transition-colors duration-500 ${i === step ? 'text-[#1d5fd1] dark:text-[#5aa9ff]' : i < step ? 'text-gray-900 dark:text-white' : 'text-gray-300 dark:text-white/25'}`}
+          >
+            {word}
+            {i < words.length - 1 ? ' ' : ''}
+          </span>
+        ))}
+      </h2>
 
       <div
         ref={stageRef}
@@ -797,7 +777,7 @@ export const RideGuideStory = ({ eyebrow, title, steps }: { eyebrow: string; tit
         style={{ fontFamily: FONT, color: K.ink, background: K.land, boxShadow: '0 30px 60px -30px rgba(15,23,42,.35), 0 0 0 1px rgba(29,28,26,.06)' }}
       >
         <p className="sr-only">
-          An animated example on sample data. A rider at Finch asks RideGuide for “{QUERY}”, compares three ways there, picks Line 1 (leave 8:00, arrive 8:32), walks to platform 2, rides fifteen stops and gets off at Union at 8:32.
+          An animated example: a rider at Finch asks RideGuide for “{QUERY}”, compares three ways there, picks Line 1 (leave 8:00, arrive 8:32), walks to platform 2, rides fifteen stops and gets off at Union at 8:32.
         </p>
         {size.w > 0 && (
           <div aria-hidden className="absolute inset-0">
@@ -879,7 +859,6 @@ export const RideGuideStory = ({ eyebrow, title, steps }: { eyebrow: string; tit
           {playing ? <Pause className="h-4 w-4" fill="currentColor" /> : <Play className="h-4 w-4" fill="currentColor" />}
         </button>
       </div>
-      <p className="mt-4 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-gray-400 dark:text-white/35">RideGuide app design · sample data</p>
     </div>
   );
 };

@@ -62,7 +62,7 @@ export const PhoneFrame = ({ children, statusTone = 'light', screenClassName = '
   );
 };
 
-/** Small print under a demo, so sample data is never mistaken for live figures. */
-export const DemoNote = ({ children = 'Illustrative demo · sample data' }: { children?: ReactNode }) => (
+/** Small print under a demo, so it's never mistaken for live figures. */
+export const DemoNote = ({ children = 'Illustrative demo' }: { children?: ReactNode }) => (
   <p className="mt-5 text-center text-[11px] font-medium uppercase tracking-[0.16em] text-white/35">{children}</p>
 );

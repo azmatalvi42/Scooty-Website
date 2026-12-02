@@ -175,8 +175,8 @@ export const RideGuideContactForm = () => {
               </div>
             </fieldset>
 
-            <Field id="lead-message" label="What would you like RideGuide to help your riders with?" optional>
-              <textarea id="lead-message" name="message" rows={4} value={fields.message} onChange={update} className={`${fieldClass(false)} resize-y`} placeholder="Tell us about your community, your transit network or the trips you want to make easier." />
+            <Field id="lead-message" label="Message" optional>
+              <textarea id="lead-message" name="message" rows={4} value={fields.message} onChange={update} className={`${fieldClass(false)} resize-y`} placeholder="What would you like RideGuide to help your riders with?" />
             </Field>
 
             {/* Honeypot: hidden from people and screen readers, so only a bot fills it in. */}

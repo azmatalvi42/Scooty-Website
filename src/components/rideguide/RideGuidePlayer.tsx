@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { products } from '../../data/products';
@@ -55,7 +55,7 @@ const FRAMES = CHAPTERS.flatMap((chapter, c) => chapter.frames.map((frame) => ({
 const CHAPTER_START = CHAPTERS.map((_, c) => FRAMES.findIndex((f) => f.chapter === c));
 
 const ControlButton = ({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) => (
-  <button type="button" onClick={onClick} aria-label={label} className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+  <button type="button" onClick={onClick} aria-label={label} className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-white/75 backdrop-blur-md transition-colors hover:bg-white/15 hover:text-white">
     {children}
   </button>
 );
@@ -111,59 +111,54 @@ export const RideGuidePlayer = ({ sizes, float = false }: { sizes: string; float
             <motion.div key={index} className="absolute inset-0 z-[2]" initial={{ opacity: index === shown ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
               <SiteImage src={frame.src} alt={frame.alt} sizes={sizes} loading="eager" draggable={false} className="h-full w-full select-none" />
             </motion.div>
-            {running && frame.tap && <Tap key={index} at={frame.tap} delay={Math.max(0, frame.ms / 1000 - 1)} />}
+            {running && frame.tap && <Tap key={`tap-${index}`} at={frame.tap} delay={Math.max(0, frame.ms / 1000 - 1)} />}
           </PhoneShell>
         </div>
       </motion.div>
 
-      <div className="mt-6 flex w-full max-w-[340px] items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] p-1.5 pl-2 backdrop-blur-md">
-        <ControlButton label="Previous screen" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></ControlButton>
-        <div className="relative min-w-0 flex-1 overflow-hidden text-center" aria-live={playing ? 'off' : 'polite'}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.14em]" style={{ color: SKY }}>{CHAPTERS[frame.chapter].title}</span>
-              <span className="block text-[13px] font-semibold leading-snug text-white">{frame.caption}</span>
-            </motion.p>
-          </AnimatePresence>
+      {/* Under the phone and as wide as it: a bar a chapter, filling as it plays, then the controls, centred. */}
+      <div className="mt-5 w-[var(--w)]">
+        <div className="flex gap-1.5">
+          {CHAPTERS.map((chapter, c) => {
+            const active = frame.chapter === c;
+            const done = frame.chapter > c;
+            const within = index - CHAPTER_START[c];
+            const total = chapter.frames.length;
+            return (
+              <button
+                key={chapter.title}
+                type="button"
+                onClick={() => go(CHAPTER_START[c])}
+                aria-label={`Play from ${chapter.title}`}
+                aria-current={active ? 'step' : undefined}
+                className="py-2.5"
+                style={{ flex: `${total} 1 0` }}
+              >
+                <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
+                  {(active || done) && (
+                    <motion.span
+                      key={active ? `${index}-${running}` : 'done'}
+                      className="block h-full rounded-full"
+                      style={{ background: SKY, transformOrigin: '0% 50%' }}
+                      initial={{ scaleX: done ? 1 : within / total }}
+                      animate={{ scaleX: done ? 1 : running ? (within + 1) / total : (within + 0.5) / total }}
+                      transition={{ duration: active && running ? frame.ms / 1000 : 0.3, ease: 'linear' }}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <ControlButton label="Next screen" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></ControlButton>
-        <ControlButton label={playing ? 'Pause the walkthrough' : 'Play the walkthrough'} onClick={() => setPlaying((p) => !p)}>
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </ControlButton>
-      </div>
-
-      {/* One bar a chapter, filling as it plays; each one starts its chapter. */}
-      <div className="mt-1 flex w-full max-w-[220px] gap-1.5">
-        {CHAPTERS.map((chapter, c) => {
-          const active = frame.chapter === c;
-          const done = frame.chapter > c;
-          const within = index - CHAPTER_START[c];
-          const total = chapter.frames.length;
-          return (
-            <button
-              key={chapter.title}
-              type="button"
-              onClick={() => go(CHAPTER_START[c])}
-              aria-label={`Play from ${chapter.title}`}
-              aria-current={active ? 'step' : undefined}
-              className="py-2.5"
-              style={{ flex: `${total} 1 0` }}
-            >
-              <span className="block h-[3px] overflow-hidden rounded-full bg-white/15">
-                {(active || done) && (
-                  <motion.span
-                    key={active ? `${index}-${running}` : 'done'}
-                    className="block h-full rounded-full"
-                    style={{ background: SKY, transformOrigin: '0% 50%' }}
-                    initial={{ scaleX: done ? 1 : within / total }}
-                    animate={{ scaleX: done ? 1 : running ? (within + 1) / total : (within + 0.5) / total }}
-                    transition={{ duration: active && running ? frame.ms / 1000 : 0.3, ease: 'linear' }}
-                  />
-                )}
-              </span>
-            </button>
-          );
-        })}
+        <div className="mt-1 flex items-center justify-center gap-3">
+          <ControlButton label="Previous screen" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" /></ControlButton>
+          <ControlButton label={playing ? 'Pause the walkthrough' : 'Play the walkthrough'} onClick={() => setPlaying((p) => !p)}>
+            {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </ControlButton>
+          <ControlButton label="Next screen" onClick={() => step(1)}><ChevronRight className="h-4 w-4" /></ControlButton>
+        </div>
+        {/* What each screen shows, for screen readers; read out when the walkthrough is paused. */}
+        <p className="sr-only" aria-live={playing ? 'off' : 'polite'}>{frame.caption}</p>
       </div>
     </div>
   );
