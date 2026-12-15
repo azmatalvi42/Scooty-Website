@@ -16,6 +16,12 @@ const NOTIFY_EMAIL = '';
 /** A repeat from the same address inside this window is a double click, not a second lead. */
 const DUPLICATE_WINDOW_SECONDS = 60;
 
+/**
+ * The most leads accepted in one clock hour, from everyone together. The web app URL is public, so
+ * this stops a script from flooding the Sheet or the inbox. Past it, the site shows its email fallback.
+ */
+const MAX_LEADS_PER_HOUR = 30;
+
 /** Sheet columns, in order: [header, form field, longest value kept]. */
 const COLUMNS = [
   ['Name', 'name', 200],
@@ -43,7 +49,7 @@ function doPost(e) {
     if (params.website) return respond({ ok: true });
 
     const lead = {};
-    COLUMNS.forEach(([, field, max]) => { lead[field] = clean(params[field], max); });
+    COLUMNS.forEach(([, field, max]) => { lead[field] = clean(params[field], max, field !== 'message'); });
     lead.email = lead.email.toLowerCase();
 
     if (!lead.name || !lead.organization || !EMAIL_PATTERN.test(lead.email)) {
@@ -51,19 +57,24 @@ function doPost(e) {
     }
 
     const cache = CacheService.getScriptCache();
-    const key = 'lead:' + lead.email;
+    // Hashed, because a cache key can't be longer than 250 characters and an email can be.
+    const key = 'lead:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, lead.email));
     if (cache.get(key)) return respond({ ok: true });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
+      if (hourIsFull_(cache)) return respond({ ok: false, error: 'busy' });
       sheet_().appendRow([new Date()].concat(COLUMNS.map(([, field]) => asText(lead[field]))));
     } finally {
       lock.releaseLock();
     }
     cache.put(key, '1', DUPLICATE_WINDOW_SECONDS);
 
-    if (NOTIFY_EMAIL) notify_(lead);
+    if (NOTIFY_EMAIL) {
+      // The lead is already saved, so a failed email (say, the daily quota ran out) must not look like a failed send.
+      try { notify_(lead); } catch (error) { console.error(error); }
+    }
     return respond({ ok: true });
   } catch (error) {
     console.error(error);
@@ -108,8 +119,20 @@ function notify_(lead) {
   });
 }
 
-function clean(value, max) {
-  return String(value == null ? '' : value).trim().slice(0, max);
+/** Counts this lead against the current clock hour and says whether that hour is already full. Call it while holding the lock. */
+function hourIsFull_(cache) {
+  const key = 'rate:' + Math.floor(Date.now() / 3600000);
+  const count = Number(cache.get(key)) || 0;
+  if (count >= MAX_LEADS_PER_HOUR) return true;
+  cache.put(key, String(count + 1), 3600);
+  return false;
+}
+
+/** Trims and caps a value. A single-line field also loses its line breaks and other control characters, so none can reach an email subject. */
+function clean(value, max, singleLine) {
+  let text = String(value == null ? '' : value);
+  if (singleLine) text = text.replace(/[\u0000-\u001F\u007F]+/g, ' ');
+  return text.trim().slice(0, max);
 }
 
 /** Sheets runs a value starting with = + - or @ as a formula; a leading apostrophe keeps it text. */

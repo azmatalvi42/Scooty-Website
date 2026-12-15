@@ -48,7 +48,8 @@ export class ErrorBoundary extends Component<Props, State> {
               We encountered an unexpected error. Please try refreshing the page or return to the homepage.
             </p>
             
-            {this.state.error && (
+            {/* Error text can reveal how the app works, so visitors never see it: it shows in development only. */}
+            {import.meta.env.DEV && this.state.error && (
               <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 mb-6 text-left">
                 <p className="text-sm text-gray-600 dark:text-gray-300 font-mono">
                   {this.state.error.message}

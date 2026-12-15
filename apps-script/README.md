@@ -33,6 +33,8 @@ Edit and save the script, then go to **Deploy → Manage deployments**, click th
 - Required fields are checked again on the server: name, organization and a valid email.
 - A hidden `website` field catches bots. A filled-in one is answered as a success but not stored.
 - Repeat sends from the same email within 60 seconds are treated as one, to absorb double clicks.
+- At most 30 leads are accepted per hour (`MAX_LEADS_PER_HOUR`), because the web app URL is public and anyone can post to it. Past that, the script answers `busy` and the form offers its email fallback.
+- Line breaks are removed from every field except the message, so none can reach the notification email's subject.
 - Values that start with `=`, `+`, `-` or `@` get a leading apostrophe, so the Sheet stores them as text and never runs them as formulas.
 - Each row also records the page, the referrer and any `utm_*` campaign parameters, so you can see which links bring leads.
 
